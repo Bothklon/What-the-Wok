@@ -114,7 +114,7 @@ async function runSimulation() {
             }
           }
           // Freeze valuable fresh items if freezer owned
-          if (engine.getFreezerCapacity(state) > 0) {
+          if (engine.getFreezerCapacity(state, data) > 0) {
             const meatIdx = state.fridge.findIndex((it) => !it.frozen && it.stage === 'fresh' && ingMap[it.id]?.category === 'meat');
             if (meatIdx >= 0) engine.toggleFreezeItem(state, data, meatIdx);
           }
@@ -260,7 +260,7 @@ async function runSimulation() {
             : ['helper_hintboard', 'stove_wok', 'fridge_seal', 'helper_blackbag'];
 
           const reserve = style === 'master' ? 100 : (style === 'casual' ? 140 : 260);
-          // Master stops spending on Days 12-13 if aiming for legend money target (1800)
+          // Master stops spending late in the run only when cash is dangerously low (not tied to the legend target)
           const allowBuy = !(style === 'master' && day >= 11 && state.money < 1900);
 
           if (allowBuy) {
@@ -306,6 +306,10 @@ async function runSimulation() {
         discoveredRecipes: Object.keys(state.recipeBook).length,
         ep3Count
       });
+    }
+
+    if (process.argv.includes('--dump')) {
+      fs.writeFileSync(path.join(require('os').tmpdir(), `wtw-sim-${style}.json`), JSON.stringify(results.map((x) => ({ m: x.finalMoney, r: Number(x.rating.toFixed(3)) }))));
     }
 
     const endings = { legend: 0, survivor: 0, bankrupt: 0 };

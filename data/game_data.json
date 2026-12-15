@@ -12,30 +12,67 @@
       "th": "#ไอเฮียต้อม #ครัววุ่นวายของไอเฮียต้อม",
       "en": "#WhatTheWok #HiaTom"
     },
-    "gameVersion": "1.0.0",
+    "gameVersion": "1.0.1",
     "saveVersion": 1
   },
+  "updates": [
+    {
+      "version": "1.0.1",
+      "title": {
+        "th": "เฮียขยายตู้เย็น + เติมของเพิ่มแล้ว!",
+        "en": "Bigger Fridge & More Stock!"
+      },
+      "items": {
+        "th": [
+          "ขยายตู้เย็นเริ่มต้นเป็น 15 ช่อง (อัปสูงสุด 21 ช่อง) และมีช่องฟรีซ 2 ช่องให้ตั้งแต่แรก อัปแล้วขยายเป็น 4 และ 6 ช่อง",
+   "โทรสั่งพี่ส่งของได้ทุกวันตั้งแต่วันแรก ไม่ต้องซื้อมือถือก่อน ยิ่งอัปแพ็กเกจพรีเมียมยิ่งค่าส่งถูก (฿25 → ฿15 → ฿5) และโทรได้เพิ่ม (3 → 4 → 5 ครั้ง/วัน)",
+          "เฮียเติมของเช้าเต็มมือ วันแรก 13 ชิ้น และวันที่ 2+ เติมให้ตู้เกือบเต็มตามขนาดตู้ที่อัป (ขาดไม่เกิน 3 ช่อง สุ่มทุกเช้า) และการันตีของที่คิววันนั้นต้องใช้ ทุกเช้าเฮียทิ้งของบูดให้ฟรีไม่เกิน 2 ชิ้น (ที่เหลือต้องทิ้งเอง) แล้วยัดของใหม่แทน",
+          "มีป้ายแนะนำให้ด้นสดจากของในตู้ตอนของไม่ครบ",
+          "แก้ของใหม่ไม่หายเมื่อตู้เต็ม และเพิ่มระบบแจ้งอัปเดตในเกม",
+          "เมนูที่เคยทำสำเร็จแล้ว มีปุ่ม 'ทำตามสมุดสูตร' หยิบของให้ในแตะเดียว",
+          "ฉากจบตำนานยากขึ้น ต้องมีเงิน ฿5,100 ขึ้นไปและดาวร้าน 4.5 ขึ้นไป ตอนจบวันที่ 14"
+        ],
+        "en": [
+          "Starting fridge expanded to 15 slots (up to 21 with upgrades), plus 2 freezer slots from the start that grow to 4 and 6 with upgrades",
+   "The delivery rider is on call every day from Day 1 with no phone to buy; Premium Rider upgrades cut the fee (฿25 → ฿15 → ฿5) and add calls (3 → 4 → 5 per day)",
+          "Bigger morning restock: 13 items on Day 1; from Day 2+ Hia tops the fridge up to 0–3 slots short of its (upgradable) size, always covering the day's queue, and bins up to 2 rotten items for free each morning (the rest is on you)",
+          "New tips on improvising with what's in the fridge when ingredients run short",
+          "Fixed full-fridge item drop & added in-game update notices",
+          "New 'Cook from my book' button fills in recipes you've already cooked",
+          "Legend ending is tougher: ฿5,100+ and a 4.5★ shop rating at the end of Day 14"
+        ]
+      }
+    }
+  ],
   "config": {
     "days": 14,
     "day1Queue": 3,
     "queueMin": 3,
     "queueMax": 4,
-    "fridgeStartSlots": 12,
-    "fridgeMaxSlots": 18,
+    "fridgeStartSlots": 15,
+    "fridgeMaxSlots": 21,
+    "freezerStartSlots": 2,
+    "freezerSlotsPerLevel": 2,
+    "riderCallsByLevel": [3, 4, 5],
+    "riderFeeByLevel": [25, 15, 5],
     "wokMaxSlots": 4,
     "startMoney": 300,
     "startStars": 4,
     "trashPenalty": 20,
-    "morningRestockMin": 8,
-    "morningRestockMax": 10,
+    "trashFreeDays": 3,
+    "showLegendGoalBar": true,
+    "day1Restock": 13,
+    "morningShortMin": 0,
+    "morningShortMax": 3,
+    "morningFreeBinMax": 2,
     "midpointDay": 8,
     "finalDay": 14,
     "endlessStartDay": 15,
     "prankDayMin": 4,
     "prankDayCount": 3,
     "endingTargets": {
-      "legendMoney": 1800,
-      "legendStars": 4,
+      "legendMoney": 5100,
+      "legendStars": 4.5,
       "passMoney": 600,
       "passStars": 3
     },
@@ -1454,8 +1491,8 @@
             "en": "Alright, real talent! Miles better than Old Tom's cooking back in his day!"
           },
           "afterBad": {
-            "th": "ฮึ่ม! ตาต้อมแอบยัดของเน่าเข้าตู้อีกแล้วล่ะสิ เดี๋ยวป้าเดินไปด่าถึงหน้าเคาน์เตอร์!",
-            "en": "Hmph! Old Tom stuffed rotten clearance trays in again, didn't he?! Let me at him!"
+            "th": "ฮึ่ม! ฝีมือยังไม่ถึงนะ ลองดูวิธีปรุงกับของที่เลือกอีกทีสิ เดี๋ยวป้าจะมาชิมใหม่!",
+            "en": "Hmph! Not quite there yet. Check your cooking method and your ingredients, then I'll come taste again!"
           }
         },
         {
@@ -2438,8 +2475,8 @@
         "en": "Expand Fridge (+3 Slots)"
       },
       "desc": {
-        "th": "เพิ่มชั้นวางในตู้เย็นทีละ 3 ช่อง (12 → 15 → 18 ช่อง)",
-        "en": "Adds 3 fridge slots per level (12 → 15 → 18)"
+        "th": "เพิ่มชั้นวางในตู้เย็นทีละ 3 ช่อง (15 → 18 → 21 ช่อง)",
+        "en": "Adds 3 fridge slots per level (15 → 18 → 21)"
       },
       "cost": 220,
       "maxLevel": 2,
@@ -2449,15 +2486,15 @@
       "id": "fridge_freezer",
       "track": "fridge",
       "name": {
-        "th": "ช่องฟรีซแช่แข็ง",
-        "en": "Mini Freezer Tray"
+        "th": "ขยายช่องฟรีซ (+2 ช่อง)",
+        "en": "Bigger Freezer Tray (+2 Slots)"
       },
       "desc": {
-        "th": "ล็อกของดี 3 ช่องไม่ให้เก่าข้ามวัน",
-        "en": "Freeze 3 good slots to pause spoilage"
+        "th": "มีช่องฟรีซให้ 2 ช่องตั้งแต่แรก ซื้อเพิ่มทีละ +2 ช่อง (2 → 4 → 6 ช่อง)",
+        "en": "You start with 2 freezer slots; each level adds 2 more (2 → 4 → 6)"
       },
       "cost": 190,
-      "maxLevel": 1,
+      "maxLevel": 2,
       "effect": "freeze_3"
     },
     {
@@ -2524,12 +2561,12 @@
       "id": "helper_phone",
       "track": "helper",
       "name": {
-        "th": "มือถือแอบสั่งของ",
-        "en": "Secret Delivery Phone"
+        "th": "แพ็กเกจพี่ส่งของพรีเมียม",
+        "en": "Premium Rider Package"
       },
       "desc": {
-        "th": "เรียกพี่ส่งของส่งวัตถุดิบด่วนหลังร้าน",
-        "en": "Call rider for emergency fresh stock"
+        "th": "โทรสั่งได้ทุกวันอยู่แล้ว อัปแล้วค่าส่งถูกลง (฿25 → ฿15 → ฿5) และโทรได้เพิ่ม (3 → 4 → 5 ครั้ง/วัน)",
+        "en": "The rider is always on call; each level cuts the fee (฿25 → ฿15 → ฿5) and adds calls (3 → 4 → 5 per day)"
       },
       "cost": 210,
       "maxLevel": 2,
@@ -2692,8 +2729,8 @@
   "endings": [
     {
       "id": "legend",
-      "minMoney": 1800,
-      "minStars": 4,
+      "minMoney": 5100,
+      "minStars": 4.5,
       "title": {
         "th": "เชฟมือทองแห่งซอยเฮียต้อม",
         "en": "Alley Wok Legend"
@@ -2778,15 +2815,36 @@
       "badgeSelected": "ใส่แล้ว",
       "trashBtn": "แอบทิ้งของบูด (-฿{cost})",
       "trashFreeBtn": "ทิ้งใส่ถุงดำฟรี ({left} ชิ้น)",
+      "trashWaivedBtn": "แอบทิ้งของบูด (วันแรกๆ ฟรี)",
+      "trashWaivedToast": "วันแรกๆ เฮียไม่หักค่ามือ ทิ้งได้เลย!",
+      "goalNeedMoney": "ขาดอีก ฿{gap} ถึงตำนาน",
+      "goalNeedStars": "เงินถึงแล้ว ดาวยังขาด ★{stars}",
+      "goalDone": "ถึงเป้าตำนานแล้ว!",
+      "starReasonLabel": "ดาวเพราะ",
+      "reasonEmpty": "ไม่มีของในกระทะเลย",
+      "reasonSpoil": "มีของบูดในจาน",
+      "reasonWeird": "มีของป่วนที่ลูกค้าไม่ได้สั่ง",
+      "reasonWeirdOk": "ลูกค้าชอบของป่วนนี้",
+      "reasonWrongMethod": "วิธีปรุงไม่ตรงสูตร",
+      "reasonTwin": "ใช้ของคล้ายแทนของจริง",
+      "reasonWarn": "มีของป้ายเหลือง {count} ชิ้น",
+      "reasonPerfect": "ตรงสูตรเป๊ะ",
+      "reasonMissing": "ขาดของในสูตร {count} ชิ้น",
+      "reasonMissingSea": "ขาดเครื่องปรุง {count} อย่าง",
+      "reasonExtra": "ใส่ของที่ไม่ได้สั่ง {count} ชิ้น",
+      "reasonGood": "ของครบตามสูตรแล้ว",
       "openStoveBtn": "เปิดเตารับลูกค้า!",
       "wokCount": "{cur}/{max} ชิ้น",
       "wokHint": "แตะชิ้นของเพื่อเอาออก หรือเปิดตู้เย็นเพิ่ม",
+      "autoFillBtn": "ทำตามสมุดสูตร",
+      "autoFillDoneToast": "หยิบของกับเครื่องปรุงตามสูตรที่เคยทำให้แล้ว กดตักเสิร์ฟได้เลย!",
+      "autoFillMissingToast": "ในตู้ไม่มี {list} ลองหาของมาแทน หรือด้นสดเอา!",
       "drawerTitle": "หยิบของจากตู้เย็น (สูงสุด {max} ชิ้น)",
       "closeBtn": "ปิด",
       "serveBtn": "ตักเสิร์ฟลูกค้า!",
       "emptySlot": "+ ว่าง",
       "riderBtn": "เรียกพี่ส่งของ ({left})",
-      "riderTitle": "มือถือแอบสั่งของ",
+      "riderTitle": "พี่ส่งของแอบส่งหลังร้าน",
       "riderSub": "เลือกของสด 1 ชิ้นส่งด่วนหลังร้าน",
       "receiptTitle": "ใบเสร็จรีวิว วันที่ {day}",
       "receiptSaveBtn": "เซฟรูปใบเสร็จ",
@@ -2812,6 +2870,7 @@
       "wokFullToast": "กระทะเต็ม {max} ชิ้นแล้ว แตะออกก่อน",
       "methodLockedToast": "วันนี้กระทะผัดหาย ใช้ได้แค่ต้มกับทอด!",
       "sauceLockedToast": "วันนี้น้ำปลาหมด! ใช้ซอสอื่นแก้ขัดแทน",
+      "hiaBinToast": "เฮียทิ้งของบูดให้ฟรี {n} ชิ้น ไม่คิดเงิน!",
       "crushedToast": "ตู้แน่น! เฮียยัดของใหม่ทับของเก่าช้ำหมดแล้ว อย่าบ่น!",
       "prankBanner": "เรื่องป่วนวันนี้",
       "storyEpisodeTag": "ตอนที่ {ep}/3",
@@ -2833,13 +2892,14 @@
       "freezerSpoilToast": "บูดเป็นสีม่วงแล้ว แช่แข็งไปก็ไม่ได้เกิดใหม่นะเชฟ!",
       "orderSlipLabel": "ใบออเดอร์",
       "cookingLabel": "กำลังปรุง...",
-      "closeFridgeFirst": "ปิดตู้เย็นก่อนสิวะ เปลืองค่าไฟเฮีย!",
+      "closeFridgeFirst": "หยิบให้ครบแล้วกด ปิด นะหลาน เปลืองค่าไฟเฮีย!",
+      "tutorialDrawerTip": "ใบ้สอนเล่น: จานนี้ใช้ {items}",
+      "tutorialSeasonTip": "2. เลือกวิธีปรุง + เครื่องปรุง ({seasonings})",
       "emptyServeWarn": "กระทะว่างโบ๋! กดซ้ำอีกทีถ้าจะเสิร์ฟลมให้ลูกค้าดม!",
       "confirmRestartBtn": "แตะซ้ำเพื่อล้างร้าน",
       "installedStamp": "ติดตั้งแล้ว!",
-      "riderChatHello": "พี่ส่งของ: \"ขาดผักขาดหมูทักมาเลยเชฟ เดี๋ยวพี่แอบส่งหลังร้านไม่ให้ไอเฮียเห็น!\"",
+      "riderChatHello": "พี่ส่งของ: \"ขาดผักขาดหมูทักมาเลยเชฟ ค่าส่ง ฿{fee} เดี๋ยวพี่แอบส่งหลังร้านไม่ให้ไอเฮียเห็น!\"",
       "riderOrderMatch": "ตรงออเดอร์!",
-      "riderLv2Lock": "ขั้น 2",
       "bookCurrentOrder": "ลูกค้าสั่งจานนี้อยู่!",
       "starSuffix": "{stars} ดาว",
       "hiaPrefix": "ไอเฮียต้อม",
@@ -2900,11 +2960,21 @@
       "donateHint": "สแกนจ่ายด้วยแอปธนาคารไหนก็ได้ ใส่เท่าไหร่ก็ได้ เล่นฟรีทั้งเกม ไม่เลี้ยงก็เล่นต่อได้เหมือนเดิม",
       "donateQrAlt": "คิวอาร์พร้อมเพย์ ค่ากาแฟผู้พัฒนา",
       "titlePokeAria": "แตะทักไอเฮียต้อม",
-      "riderBtnLocked": "ซื้อของเพิ่ม",
-      "riderChatLocked": "พี่ส่งของ: \"ยังไม่มีมือถือแอบสั่งของนะเชฟ! คืนนี้ปิดร้านกดแท็บ 'ตัวช่วย' ไปซื้อมือถือก่อน (ตอนนี้หยิบของในตู้ด้นสดแทนได้!)\"",
-      "riderLockBanner": "ปลดล็อกตอนปิดร้าน → แท็บ ตัวช่วย → มือถือแอบสั่งของ (฿{cost})",
       "drawerImprovTip": "ของไม่ครบ? หยิบอย่างอื่น 'ด้นสด' แทนได้ไม่ค้าง!",
-      "drawerEmptyTip": "ตู้เกลี้ยง! กด 'ซื้อของเพิ่ม' หรือตักเสิร์ฟแก้ขัดได้"
+      "drawerEmptyTip": "ตู้เกลี้ยง! กด 'เรียกพี่ส่งของ' หรือตักเสิร์ฟแก้ขัดได้",
+      "updateBannerText": "ร้านมีอัปเดตใหม่ (รุ่น {ver})! แตะรีเฟรชเพื่อเล่นของใหม่",
+      "updateRefreshBtn": "รีเฟรชเลย",
+      "updateDismissAria": "ปิดแถบแจ้งอัปเดต",
+      "whatsNewTitle": "โน้ตอัปเดตจากไอเฮียต้อม",
+      "whatsNewSub": "รุ่น {ver} · ของใหม่ที่เพิ่งปรับปรุงในร้าน",
+      "whatsNewNote": "เซฟเกมเดิมของคุณยังอยู่ครบทุกวัน เล่นต่อได้ทันทีครับ",
+      "whatsNewBtn": "ดูอัปเดตล่าสุด (รุ่น {ver})",
+      "whatsNewDoneBtn": "รับทราบ ลุยครัวต่อ!",
+      "updateCheckBtn": "เช็กอัปเดตใหม่",
+      "updateUpToDateToast": "ใช้รุ่นล่าสุดอยู่แล้ว (รุ่น {ver})!",
+      "updateFoundToast": "พบรุ่นใหม่ ({ver})! แตะรีเฟรชด้านบนได้เลย",
+      "updateOfflineToast": "เช็กอัปเดตไม่สำเร็จ ลองใหม่ตอนมีเน็ตครับ",
+      "versionTag": "รุ่น {ver}"
     },
     "en": {
       "gameTitle": "What the Wok, Hia Tom!",
@@ -2929,15 +2999,36 @@
       "badgeSelected": "In Wok",
       "trashBtn": "Trash Spoiled (-฿{cost})",
       "trashFreeBtn": "Free Stealth Bag ({left} left)",
+      "trashWaivedBtn": "Stealth Trash (free in first days)",
+      "trashWaivedToast": "No fine in the first days, Chef. Toss away!",
+      "goalNeedMoney": "฿{gap} more for Legend",
+      "goalNeedStars": "Cash is there, need ★{stars} rating",
+      "goalDone": "Legend target reached!",
+      "starReasonLabel": "Stars because",
+      "reasonEmpty": "Nothing in the wok at all",
+      "reasonSpoil": "A spoiled item in the dish",
+      "reasonWeird": "A weird item nobody ordered",
+      "reasonWeirdOk": "This customer loves the weird item",
+      "reasonWrongMethod": "Cooked the wrong way",
+      "reasonTwin": "Used a lookalike instead of the real thing",
+      "reasonWarn": "{count} yellow-tag item(s) in the dish",
+      "reasonPerfect": "Exactly to the recipe",
+      "reasonMissing": "{count} recipe item(s) missing",
+      "reasonMissingSea": "{count} seasoning(s) missing",
+      "reasonExtra": "{count} item(s) not on the order",
+      "reasonGood": "All recipe items are in",
       "openStoveBtn": "Fire Up the Stove!",
       "wokCount": "{cur}/{max} items",
       "wokHint": "Tap an item to remove, or open fridge",
+      "autoFillBtn": "Cook from my book",
+      "autoFillDoneToast": "Filled in from a recipe you've cooked before. Serve it up!",
+      "autoFillMissingToast": "No {list} in the fridge. Swap something in or improvise!",
       "drawerTitle": "Pick from Fridge (max {max} items)",
       "closeBtn": "Close",
       "serveBtn": "Serve Dish Now!",
       "emptySlot": "+ Empty",
       "riderBtn": "Call Rider ({left})",
-      "riderTitle": "Secret Delivery Phone",
+      "riderTitle": "Back-Door Rider",
       "riderSub": "Order 1 fresh item to the back door",
       "receiptTitle": "Review Receipt · Day {day}",
       "receiptSaveBtn": "Save Receipt Card",
@@ -2963,6 +3054,7 @@
       "wokFullToast": "Wok holds {max} items max! Remove one first",
       "methodLockedToast": "Stir-fry wok is missing today! Boil or Deep-fry only",
       "sauceLockedToast": "Out of fish sauce today! Use other seasonings",
+      "hiaBinToast": "Hia binned {n} rotten item(s) for free!",
       "crushedToast": "Fridge packed! Crammed new stock on top—don't look at me!",
       "prankBanner": "Today's Chaos",
       "storyEpisodeTag": "Part {ep}/3",
@@ -2984,13 +3076,14 @@
       "freezerSpoilToast": "Already purple and spoiled! Freezing won't resurrect that, Chef!",
       "orderSlipLabel": "Order Ticket",
       "cookingLabel": "Cooking...",
-      "closeFridgeFirst": "Shut the fridge door first! Think electricity's free?!",
+      "closeFridgeFirst": "Grab everything, then tap Close! Electricity ain't free!",
+      "tutorialDrawerTip": "Tutorial hint: this dish uses {items}",
+      "tutorialSeasonTip": "2. Pick a method + seasonings ({seasonings})",
       "emptyServeWarn": "Wok's bone dry! Tap again if you want to serve thin air!",
       "confirmRestartBtn": "Tap again to reset",
       "installedStamp": "Installed!",
-      "riderChatHello": "Rider: \"Low on stock? Ping me for stealth back-door drops—Hia Tom won't see a thing!\"",
+      "riderChatHello": "Rider: \"Low on stock? Ping me, ฿{fee} delivery fee, stealth back-door drops—Hia Tom won't see a thing!\"",
       "riderOrderMatch": "Order match!",
-      "riderLv2Lock": "Lv.2",
       "bookCurrentOrder": "Ordered right now!",
       "starSuffix": "{stars}★",
       "hiaPrefix": "Hia Tom",
@@ -3051,11 +3144,21 @@
       "donateHint": "Thai PromptPay QR: scan with any Thai banking app. Any amount keeps the dev caffeinated. Free to play either way!",
       "donateQrAlt": "PromptPay QR to buy the dev a coffee",
       "titlePokeAria": "Poke Hia Tom",
-      "riderBtnLocked": "Buy Stock",
-      "riderChatLocked": "Rider: \"No Secret Phone yet, Chef! Buy it tonight under Helpers (for now, improvise with whatever's left!).\"",
-      "riderLockBanner": "Unlock after closing → Helpers tab → Secret Delivery Phone (฿{cost})",
       "drawerImprovTip": "Short on stock? Improvise with what's left!",
-      "drawerEmptyTip": "Fridge empty! Order stock or serve what you can."
+      "drawerEmptyTip": "Fridge empty! Order stock or serve what you can.",
+      "updateBannerText": "New update (v{ver}) ready! Tap to refresh",
+      "updateRefreshBtn": "Refresh",
+      "updateDismissAria": "Dismiss update notice",
+      "whatsNewTitle": "What's New from Hia Tom",
+      "whatsNewSub": "v{ver} · Fresh fixes & shop upgrades",
+      "whatsNewNote": "Your existing save is safe. Jump right back in!",
+      "whatsNewBtn": "What's New (v{ver})",
+      "whatsNewDoneBtn": "Got It, Back to Wok!",
+      "updateCheckBtn": "Check for Updates",
+      "updateUpToDateToast": "Already on the latest version (v{ver})!",
+      "updateFoundToast": "Update v{ver} found! Tap Refresh above",
+      "updateOfflineToast": "Could not check updates. Try again online.",
+      "versionTag": "v{ver}"
     }
   },
   "introComic": [

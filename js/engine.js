@@ -73,12 +73,23 @@ export function getFridgeCapacity(state, data) {
   return Math.min(max, base + expandLv * 3);
 }
 
-export function getFreezerCapacity(state) {
-  return getUpgradeLevel(state, 'fridge_freezer') > 0 ? 3 : 0;
+export function getFreezerCapacity(state, data) {
+  const base = data?.config?.freezerStartSlots ?? 2;
+  const perLevel = data?.config?.freezerSlotsPerLevel ?? 2;
+  return base + getUpgradeLevel(state, 'fridge_freezer') * perLevel;
 }
 
-export function getRiderCallsMax(state) {
-  return Math.min(2, getUpgradeLevel(state, 'helper_phone'));
+// Rider is always on call from Day 1; phone upgrades only add calls and cut the delivery fee
+export function getRiderCallsMax(state, data) {
+  const table = data?.config?.riderCallsByLevel || [3, 4, 5];
+  const lv = Math.min(table.length - 1, getUpgradeLevel(state, 'helper_phone'));
+  return table[lv];
+}
+
+export function getRiderFee(state, data) {
+  const table = data?.config?.riderFeeByLevel || [25, 15, 5];
+  const lv = Math.min(table.length - 1, getUpgradeLevel(state, 'helper_phone'));
+  return table[lv];
 }
 
 export function getUnlockedRecipes(state, data) {
@@ -116,11 +127,12 @@ export function createInitialState(data) {
     todayEarnings: 0,
     todayPenalties: 0,
     freeTrashLeft: 0,
-    riderCallsLeft: 0,
+    riderCallsLeft: data?.config?.riderCallsByLevel?.[0] ?? 3,
     morningNote: null,
     prankEvent: null,
     prankDaysUsed: [],
     crushedOnMorning: false,
+    binnedOnMorning: 0,
     upgrades: {},
     recipeBook: {},
     customerEpisodes: {},
@@ -169,6 +181,24 @@ function ageExistingFridgeItems(state) {
     }
     item.stage = degradeStage(item.stage);
   }
+}
+
+// Hia bins the oldest spoiled (non-frozen) items for free every morning, up to cfg.morningFreeBinMax
+function hiaBinSpoiled(state, data) {
+  const max = data?.config?.morningFreeBinMax ?? 2;
+  let binned = 0;
+  while (binned < max) {
+    let idx = -1;
+    for (let i = 0; i < state.fridge.length; i++) {
+      const it = state.fridge[i];
+      if (it.frozen || it.stage !== 'spoil') continue;
+      if (idx < 0 || (it.addedDay ?? 0) < (state.fridge[idx].addedDay ?? 0)) idx = i;
+    }
+    if (idx < 0) break;
+    state.fridge.splice(idx, 1);
+    binned += 1;
+  }
+  return binned;
 }
 
 function pickMorningNoteAndPrank(state, data, rng) {
@@ -318,7 +348,14 @@ function addItemWithOverflow(state, data, newItem) {
     return;
   }
 
-  // Overflow: bruise the oldest non-frozen, non-spoiled item by 1 stage
+  // A spoiled (non-frozen) item makes room quietly: the fresh stock simply replaces the rotten one
+  const spoiledSlot = state.fridge.findIndex((it) => !it.frozen && it.stage === 'spoil');
+  if (spoiledSlot >= 0) {
+    state.fridge.splice(spoiledSlot, 1, newItem);
+    return;
+  }
+
+  // Overflow with nothing rotten to bin: bruise the oldest non-frozen item by 1 stage
   state.crushedOnMorning = true;
   const candidates = state.fridge
     .filter((it) => !it.frozen && it.stage !== 'spoil')
@@ -350,13 +387,15 @@ function restockMorningFridge(state, data, morningNote, prankEvent, rng) {
   const pantryPool = ingredients.filter((i) => i.category === 'pantry');
   const weirdPool = ingredients.filter((i) => i.isWeird);
 
-  const expandLv = getUpgradeLevel(state, 'fridge_expand');
-  const extraQueue = getUpgradeLevel(state, 'front_chairs') > 0 ? 1 : 0;
-  const minRestock = (cfg.morningRestockMin ?? 8) + expandLv + extraQueue;
-  const maxRestock = (cfg.morningRestockMax ?? 10) + expandLv + extraQueue;
+  // Hybrid restock: Day 1 is fixed; from Day 2 Hia tops the fridge up toward its (upgradable) capacity,
+  // leaving a random 0..N slots short. Queue ingredients are always guaranteed first (see below).
+  const shortMin = cfg.morningShortMin ?? 0;
+  const shortMax = Math.max(shortMin, cfg.morningShortMax ?? 3);
+  const keptCount = state.fridge.filter((it) => it.stage !== 'spoil').length;
+  const topUpCount = Math.max(0, getFridgeCapacity(state, data) - keptCount - randInt(shortMin, shortMax, rng));
   const restockCount = state.day === 1
-    ? 9
-    : randInt(minRestock, maxRestock, rng);
+    ? (cfg.day1Restock ?? 9)
+    : topUpCount;
 
   const bias = prankEvent?.effect === 'weird_restock'
     ? 'weird'
@@ -370,7 +409,8 @@ function restockMorningFridge(state, data, morningNote, prankEvent, rng) {
     }
   }
   const reserveSlots = bias === 'weird' ? 2 : 1;
-  const maxQueueSupport = Math.max(1, restockCount - reserveSlots);
+  // Day 2+: queue demand is always fully stocked; reserve slots are added on top of it (not carved out of it)
+  const maxQueueSupport = Infinity;
 
   // Guarantee ingredients in queue order so players can cook early dishes completely
   const demandSoFar = Object.create(null);
@@ -403,11 +443,13 @@ function restockMorningFridge(state, data, morningNote, prankEvent, rng) {
     }
   }
 
+  const restockTarget = state.day === 1 ? restockCount : Math.max(restockCount, planned.length + reserveSlots);
+
   // Collect ingredient pool from unlocked recipes so fridge stays relevant
   const unlocked = getUnlockedRecipes(state, data);
   const unlockedIngIds = Array.from(new Set(unlocked.flatMap((r) => r.ingredients)));
 
-  while (planned.length < restockCount) {
+  while (planned.length < restockTarget) {
     let ingId;
     let stage = 'fresh';
 
@@ -455,6 +497,7 @@ function restockMorningFridge(state, data, morningNote, prankEvent, rng) {
 export function startDay(state, data, rng = Math.random) {
   // 1. Age leftovers from previous days
   ageExistingFridgeItems(state);
+  const binnedFree = hiaBinSpoiled(state, data);
 
   // 2. Reset daily state
   state.servedToday = 0;
@@ -465,8 +508,9 @@ export function startDay(state, data, rng = Math.random) {
   state.seasonings = createEmptySeasonings();
   state.lastReceipt = null;
   state.crushedOnMorning = false;
+  state.binnedOnMorning = binnedFree;
   state.freeTrashLeft = getUpgradeLevel(state, 'helper_blackbag') > 0 ? 2 : 0;
-  state.riderCallsLeft = getRiderCallsMax(state);
+  state.riderCallsLeft = getRiderCallsMax(state, data);
 
   // 3. Pick note & optional prank event
   const { morningNote, prankEvent } = pickMorningNoteAndPrank(state, data, rng);
@@ -489,7 +533,8 @@ export function startDay(state, data, rng = Math.random) {
     state,
     morningNote: state.morningNote,
     prankEvent: state.prankEvent,
-    crushed: state.crushedOnMorning
+    crushed: state.crushedOnMorning,
+    binned: binnedFree
   };
 }
 
@@ -507,7 +552,11 @@ export function trashFridgeItem(state, data, index) {
 
   let cost = 0;
   let usedFreeBag = false;
-  if (state.freeTrashLeft > 0) {
+  // First days: no fine at all, and the black bag is kept for later
+  const waived = (state.day || 1) <= (data?.config?.trashFreeDays ?? 3);
+  if (waived) {
+    // no cost, no bag used
+  } else if (state.freeTrashLeft > 0) {
     state.freeTrashLeft -= 1;
     usedFreeBag = true;
   } else {
@@ -521,12 +570,13 @@ export function trashFridgeItem(state, data, index) {
     removed,
     cost,
     usedFreeBag,
+    waived,
     money: state.money
   };
 }
 
 export function toggleFreezeItem(state, data, index) {
-  const maxFreeze = getFreezerCapacity(state);
+  const maxFreeze = getFreezerCapacity(state, data);
   if (maxFreeze <= 0) return { ok: false, reason: 'no_freezer' };
   if (!Number.isInteger(index) || index < 0 || index >= state.fridge.length) {
     return { ok: false, reason: 'invalid_index' };
@@ -552,17 +602,12 @@ export function toggleFreezeItem(state, data, index) {
 }
 
 export function orderRiderItem(state, data, ingredientId) {
-  const phoneLevel = getUpgradeLevel(state, 'helper_phone');
-  if (phoneLevel <= 0) return { ok: false, reason: 'no_phone' };
   if (state.riderCallsLeft <= 0) return { ok: false, reason: 'no_calls_left' };
 
   const ing = (data?.ingredients || []).find((i) => i.id === ingredientId);
   if (!ing || ing.isWeird) return { ok: false, reason: 'invalid_ingredient' };
-  if (phoneLevel === 1 && ing.category === 'meat') {
-    return { ok: false, reason: 'need_phone_lv2' };
-  }
 
-  const deliveryFee = 15;
+  const deliveryFee = getRiderFee(state, data);
   const totalCost = (ing.baseCost || 15) + deliveryFee;
   if (state.money < totalCost) {
     return { ok: false, reason: 'not_enough_money', cost: totalCost };
@@ -597,6 +642,53 @@ export function toggleWokItem(state, itemIndex) {
     state.spotlightStep = 2;
   }
   return { ok: true, action: 'added', wok: [...state.wok] };
+}
+
+/**
+ * Quick-fill from the player's own recipe book: only for recipes already cooked/discovered.
+ * Picks the best matching fridge item per ingredient (fresh > warn > spoil), sets method and sauces.
+ */
+export function canAutoFillRecipe(state, recipeId, knownIds) {
+  if (!recipeId) return false;
+  return Boolean(state.recipeBook?.[recipeId]?.discovered) || Boolean(knownIds && knownIds.has(recipeId));
+}
+
+export function autoFillFromBook(state, data, recipeId, knownIds) {
+  if (!canAutoFillRecipe(state, recipeId, knownIds)) return { ok: false, reason: 'unknown_recipe' };
+  const recipe = (data.recipes || []).find((r) => r.id === recipeId);
+  if (!recipe) return { ok: false, reason: 'unknown_recipe' };
+  if (recipe.method === 'stirfry' && state.prankEvent?.effect === 'lock_stirfry') {
+    return { ok: false, reason: 'locked' };
+  }
+
+  const rank = { fresh: 0, warn: 1, spoil: 2 };
+  const used = new Set();
+  const picks = [];
+  const missing = [];
+  for (const ingId of recipe.ingredients || []) {
+    let best = -1;
+    state.fridge.forEach((it, idx) => {
+      if (it.id !== ingId || used.has(idx)) return;
+      if (best < 0 || (rank[it.stage] ?? 3) < (rank[state.fridge[best].stage] ?? 3)) best = idx;
+    });
+    if (best >= 0) {
+      used.add(best);
+      picks.push(best);
+    } else {
+      missing.push(ingId);
+    }
+  }
+
+  state.wok = picks.slice(0, 4);
+  state.method = recipe.method;
+  const fishLocked = state.prankEvent?.effect === 'lock_fishsauce';
+  const seasonings = createEmptySeasonings();
+  for (const sid of recipe.seasonings || []) {
+    if (sid === 'fishsauce' && fishLocked) continue;
+    seasonings[sid] = true;
+  }
+  state.seasonings = seasonings;
+  return { ok: true, picked: picks.length, missing };
 }
 
 export function toggleSeasoning(state, id) {
@@ -959,8 +1051,33 @@ export function serveCurrentDish(state, data, rng = Math.random) {
     stars === 4 ? 'good' :
     stars === 3 ? 'mid' : 'bad';
 
+  // One plain line saying why the stars came out this way (shown on the receipt)
+  const reasonPick = (() => {
+    switch (feedbackKey) {
+      case 'empty': return ['reasonEmpty'];
+      case 'spoil': return ['reasonSpoil'];
+      case 'weird': return [stars >= 4 ? 'reasonWeirdOk' : 'reasonWeird'];
+      case 'wrongMethod': return ['reasonWrongMethod'];
+      case 'twinLeaf': return ['reasonTwin'];
+      case 'yellowWarn': return ['reasonWarn', { count: warnItems.length }];
+      case 'perfect': return ['reasonPerfect'];
+      default: break;
+    }
+    const missIng = requiredIngs.length - matchedIngs.length;
+    const missSea = requiredSeas.length - matchedSeas.length;
+    if (missIng > 0) return ['reasonMissing', { count: missIng }];
+    if (missSea > 0) return ['reasonMissingSea', { count: missSea }];
+    if (extraNonWeird.length > 0) return ['reasonExtra', { count: extraNonWeird.length }];
+    return ['reasonGood'];
+  })();
+  const starReason = reasonPick ? {
+    th: formatTemplate(data?.ui?.th?.[reasonPick[0]] || '', reasonPick[1] || {}),
+    en: formatTemplate(data?.ui?.en?.[reasonPick[0]] || data?.ui?.th?.[reasonPick[0]] || '', reasonPick[1] || {})
+  } : null;
+
   const receipt = {
     day: state.day,
+    starReason,
     queueNum: state.queueIndex + 1,
     queueTotal: state.queue.length,
     customerId: customer.id,
@@ -1020,7 +1137,7 @@ export function evaluateEnding(state, data) {
   const survivor = endings.find((e) => e.id === 'survivor');
   const bankrupt = endings.find((e) => e.id === 'bankrupt') || endings[endings.length - 1];
 
-  if (legend && state.money >= (legend.minMoney ?? 1800) && state.rating >= (legend.minStars ?? 4.0)) {
+  if (legend && state.money >= (legend.minMoney ?? 5100) && state.rating >= (legend.minStars ?? 4.5)) {
     return legend;
   }
   if (survivor && state.money >= (survivor.minMoney ?? 600) && state.rating >= (survivor.minStars ?? 3.0)) {
@@ -1050,7 +1167,8 @@ export function buyUpgrade(state, data, upgradeId) {
     state.freeTrashLeft = Math.max(state.freeTrashLeft, 2);
   }
   if (upgradeId === 'helper_phone') {
-    state.riderCallsLeft += 1;
+    // Bonus calls from the upgrade are usable right away
+    state.riderCallsLeft += getRiderCallsMax(state, data) - getRiderCallsMax({ upgrades: { ...state.upgrades, helper_phone: currentLevel } }, data);
   }
 
   return {
