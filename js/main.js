@@ -13,6 +13,8 @@ import {
   toggleWokItem,
   toggleSeasoning,
   setMethod,
+  autoFillFromBook,
+  getCurrentOrder,
   serveCurrentDish,
   nextCustomer,
   buyUpgrade,
@@ -157,6 +159,7 @@ const app = {
     earnedEndings: [],
     discoveredRecipes: [],
     metCustomers: [],
+    lastSeenVersion: '',
     saveVersion: SAVE_VERSION
   },
   savedPreview: null,
@@ -188,7 +191,11 @@ const app = {
     bookTab: 'recipes',
     settingsOpen: false,
     riderOpen: false,
-    donateOpen: false
+    donateOpen: false,
+    updatesOpen: false,
+    updateAvailableVer: '',
+    updateBannerDismissed: false,
+    lastUpdateCheckAt: 0
   }
 };
 
@@ -250,6 +257,77 @@ function decodeSaveTransfer(raw) {
   const cleanSave = sanitizeLoadedState(rawSave, app.data);
   if (!cleanSave || cleanSave.phase === 'title') return null;
   return { save: cleanSave, meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : null };
+}
+
+function compareVersions(a, b) {
+  const pa = String(a || '0').split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || '0').split('.').map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da !== db) return da > db ? 1 : -1;
+  }
+  return 0;
+}
+
+function fetchRemoteGameMeta() {
+  if (typeof window === 'undefined' || location.protocol === 'file:' || typeof window.__GAME_DATA__ !== 'undefined') {
+    return Promise.resolve(null);
+  }
+  const url = `./data/game_data.json?t=${Date.now()}`;
+  return fetch(url, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => d?.meta || null)
+    .catch(() => null);
+}
+
+async function checkForRemoteUpdate({ manual = false } = {}) {
+  const now = Date.now();
+  if (!manual && now - (app.view.lastUpdateCheckAt || 0) < 180000) return;
+  app.view.lastUpdateCheckAt = now;
+
+  const currentVer = app.data?.meta?.gameVersion || '1.0.0';
+  const remoteMeta = await fetchRemoteGameMeta();
+  if (!remoteMeta || !remoteMeta.gameVersion) {
+    if (manual) {
+      showToast(t(app.data, app.lang, 'updateOfflineToast'));
+    }
+    return;
+  }
+
+  if (compareVersions(remoteMeta.gameVersion, currentVer) > 0) {
+    app.view.updateAvailableVer = remoteMeta.gameVersion;
+    app.view.updateBannerDismissed = false;
+    rerender();
+    if (manual) {
+      sfx('coin');
+      showToast(t(app.data, app.lang, 'updateFoundToast', { ver: remoteMeta.gameVersion }), 3200);
+    }
+  } else if (manual) {
+    sfx('click');
+    showToast(t(app.data, app.lang, 'updateUpToDateToast', { ver: currentVer }));
+  }
+}
+
+function applyGameUpdateReload() {
+  persistSave();
+  persistMeta();
+  try {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('v', app.view.updateAvailableVer || String(Date.now()));
+    window.location.replace(nextUrl.toString());
+  } catch {
+    window.location.reload();
+  }
+}
+
+function markUpdatesSeen() {
+  const curVer = app.data?.meta?.gameVersion || '1.0.0';
+  if (app.meta.lastSeenVersion !== curVer) {
+    app.meta.lastSeenVersion = curVer;
+    persistMeta();
+  }
 }
 
 function persistMeta() {
@@ -550,7 +628,9 @@ function bindEvents() {
     app.view.selectedFridgeIdx = app.state.fridge.findIndex((it) => it.stage === 'spoil');
     persistSave();
     rerender();
-    if (res.usedFreeBag) {
+    if (res.waived) {
+      showToast(t(app.data, app.lang, 'trashWaivedToast'));
+    } else if (res.usedFreeBag) {
       showToast(t(app.data, app.lang, 'trashFreeBtn', { left: app.state.freeTrashLeft }));
     } else {
       const hiaTrash = app.data.hiaComments?.trash?.[app.lang]?.[0] || '';
@@ -562,7 +642,7 @@ function bindEvents() {
     const res = toggleFreezeItem(app.state, app.data, app.view.selectedFridgeIdx);
     if (!res.ok) {
       if (res.reason === 'freezer_full') {
-        showToast(t(app.data, app.lang, 'freezerFullToast', { max: getFreezerCapacity(app.state) }));
+        showToast(t(app.data, app.lang, 'freezerFullToast', { max: getFreezerCapacity(app.state, app.data) }));
       } else if (res.reason === 'already_spoiled') {
         showToast(t(app.data, app.lang, 'freezerSpoilToast'));
       }
@@ -599,6 +679,28 @@ function bindEvents() {
       rerender();
     });
   }
+
+  // One-tap fill from a recipe the player already cooked (recipe book)
+  document.getElementById('btn-autofill')?.addEventListener('click', () => {
+    const order = getCurrentOrder(app.state);
+    if (!order || app.view.isCooking) return;
+    const known = new Set(app.meta?.discoveredRecipes || []);
+    const res = autoFillFromBook(app.state, app.data, order.recipeId, known);
+    if (!res.ok) {
+      if (res.reason === 'locked') showToast(t(app.data, app.lang, 'methodLockedToast'));
+      return;
+    }
+    sfx('drop_item');
+    persistSave();
+    rerender();
+    if (res.missing.length > 0) {
+      const ingMap = new Map((app.data.ingredients || []).map((i) => [i.id, i]));
+      const names = res.missing.map((id) => ingMap.get(id)?.name?.[app.lang] || id).join(', ');
+      showToast(t(app.data, app.lang, 'autoFillMissingToast', { list: names }), 3200);
+    } else {
+      showToast(t(app.data, app.lang, 'autoFillDoneToast'));
+    }
+  });
 
   // Fridge drawer open/close
   document.getElementById('btn-fridge-drawer')?.addEventListener('click', () => {
@@ -691,6 +793,8 @@ function bindEvents() {
     rerender();
     if (!res.ended && app.state.crushedOnMorning) {
       showToast(t(app.data, app.lang, 'crushedToast'));
+    } else if (!res.ended && res.binned > 0) {
+      showToast(t(app.data, app.lang, 'hiaBinToast', { n: res.binned }));
     }
   });
 
@@ -836,6 +940,44 @@ function bindEvents() {
     }
   });
 
+  // Update notice banner & What's New modal
+  const closeUpdatesModal = () => {
+    sfx('click');
+    app.view.updatesOpen = false;
+    markUpdatesSeen();
+    rerender();
+  };
+  document.getElementById('btn-open-updates')?.addEventListener('click', () => {
+    app.view.settingsOpen = false;
+    openOverlayModal('updatesOpen');
+  });
+  document.getElementById('btn-check-update')?.addEventListener('click', () => {
+    checkForRemoteUpdate({ manual: true });
+  });
+  document.getElementById('btn-updates-close')?.addEventListener('click', closeUpdatesModal);
+  document.getElementById('btn-updates-done')?.addEventListener('click', closeUpdatesModal);
+  document.getElementById('modal-updates')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeUpdatesModal();
+  });
+  document.getElementById('btn-update-refresh')?.addEventListener('click', () => {
+    sfx('click');
+    applyGameUpdateReload();
+  });
+  document.getElementById('btn-update-dismiss')?.addEventListener('click', () => {
+    sfx('click');
+    app.view.updateBannerDismissed = true;
+    rerender();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkForRemoteUpdate({ manual: false });
+    }
+  });
+  window.addEventListener('focus', () => {
+    checkForRemoteUpdate({ manual: false });
+  });
+
   // Delegated dynamic actions inside app stage + outside-tap closes fridge drawer
   document.getElementById('app-stage')?.addEventListener('click', (e) => {
     if (app.view.drawerOpen && !e.target.closest('#fridge-drawer') && !e.target.closest('#btn-fridge-drawer')) {
@@ -878,6 +1020,15 @@ function bindEvents() {
       }
       persistSave();
       rerender();
+      // Wok full while the drawer is open: close the drawer for the player (one tap fewer)
+      const wokMax = app.data.config?.wokMaxSlots ?? 4;
+      if (res.action === 'added' && app.view.drawerOpen && app.state.wok.length >= wokMax) {
+        setTimeout(() => {
+          if (app.view.drawerOpen && app.state.wok.length >= wokMax) {
+            document.getElementById('btn-drawer-close')?.click();
+          }
+        }, 350);
+      }
     } else if (action === 'toggle-seasoning') {
       const id = target.dataset.id;
       const res = toggleSeasoning(app.state, id);
@@ -922,7 +1073,8 @@ function bindEvents() {
 }
 
 function loadGameData() {
-  return fetch('./data/game_data.json').then((r) => {
+  const url = `./data/game_data.json?t=${Date.now()}`;
+  return fetch(url, { cache: 'no-store' }).then((r) => {
     if (!r.ok) throw new Error(`Failed to load game_data.json (${r.status})`);
     return r.json();
   });
@@ -939,9 +1091,21 @@ async function boot() {
   app.art = { ...createFallbackArt(), ...artMod };
   app.audio = { ...createFallbackAudio(), ...audioMod };
 
+  // Clean cache-busting ?v= param from URL bar after an update reload
+  try {
+    const curUrl = new URL(window.location.href);
+    if (curUrl.searchParams.has('v')) {
+      curUrl.searchParams.delete('v');
+      window.history.replaceState({}, '', curUrl.pathname + curUrl.search + curUrl.hash);
+    }
+  } catch {
+    // ignore on file:// or restricted origins
+  }
+
   // Restore saved meta preferences
   const savedMeta = safeStorageGet(META_KEY);
-  if (savedMeta && typeof savedMeta === 'object') {
+  const hadPriorMeta = Boolean(savedMeta && typeof savedMeta === 'object');
+  if (hadPriorMeta) {
     app.meta = { ...app.meta, ...savedMeta };
     app.lang = savedMeta.lang === 'en' ? 'en' : 'th';
     app.muted = Boolean(savedMeta.muted);
@@ -956,6 +1120,24 @@ async function boot() {
   app.hasSave = Boolean(savedRun && savedRun.phase !== 'title');
   app.savedPreview = app.hasSave ? savedRun : null;
   app.state = createInitialState(app.data);
+
+  // Show What's New once to returning players after a version bump
+  const curVer = app.data?.meta?.gameVersion || '1.0.0';
+  const hasUpdatesList = Array.isArray(app.data?.updates) && app.data.updates.length > 0;
+  if ((hadPriorMeta || app.hasSave) && hasUpdatesList && app.meta.lastSeenVersion !== curVer) {
+    app.view.updatesOpen = true;
+  } else if (!app.meta.lastSeenVersion) {
+    app.meta.lastSeenVersion = curVer;
+  }
+
+  app.view.lastUpdateCheckAt = Date.now();
+  if (typeof window !== 'undefined' && location.protocol !== 'file:' && typeof window.__GAME_DATA__ === 'undefined') {
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        checkForRemoteUpdate({ manual: false });
+      }
+    }, 600000);
+  }
 
   bindEvents();
   rerender();

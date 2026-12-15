@@ -5,6 +5,8 @@ import {
   getFridgeCapacity,
   getFreezerCapacity,
   getRiderCallsMax,
+  getRiderFee,
+  canAutoFillRecipe,
   getUpgradeCost,
   getUpgradeLevel,
   evaluateEnding
@@ -177,11 +179,12 @@ function renderShelfZones(state, data, lang, opts = {}) {
   });
 
   const sections = [];
-  const hasFreezer = getFreezerCapacity(state) > 0;
+  const hasFreezer = getFreezerCapacity(state, data) > 0;
   if (hasFreezer || frozenList.length > 0) {
     const fCards = frozenList.map(renderCard);
-    if (fCards.length === 0) {
-      fCards.push(`<div class="ing-card empty-slot" style="grid-column:1/-1">${escapeHtml(t(data, lang, 'emptySlot'))}</div>`);
+    const freeFreezeSlots = Math.max(0, getFreezerCapacity(state, data) - frozenList.length);
+    for (let i = 0; i < freeFreezeSlots; i++) {
+      fCards.push(`<div class="ing-card empty-slot">${escapeHtml(t(data, lang, 'emptySlot'))}</div>`);
     }
     sections.push(`
       <div class="shelf-zone zone-freezer">
@@ -241,10 +244,29 @@ function renderHud(ctx) {
   const qCur = Math.min(state.queueIndex + 1, qTotal);
   document.getElementById('hud-queue').textContent = t(data, lang, 'queueLabel', { cur: qCur, max: qTotal });
 
-  const subText = state.endless
-    ? t(data, lang, 'endlessBadge')
-    : t(data, lang, 'hudShopShort');
+  const legendTarget = (data.endings || []).find((e) => e.id === 'legend') || {};
+  const goalMoney = legendTarget.minMoney ?? 5100;
+  const goalStars = legendTarget.minStars ?? 4.5;
+  const showGoal = !state.endless && data.config?.showLegendGoalBar !== false;
+  let subText = t(data, lang, 'hudShopShort');
+  if (state.endless) {
+    subText = t(data, lang, 'endlessBadge');
+  } else if (showGoal) {
+    if (state.money < goalMoney) {
+      subText = t(data, lang, 'goalNeedMoney', { gap: goalMoney - state.money });
+    } else if (ratingVal < goalStars) {
+      subText = t(data, lang, 'goalNeedStars', { stars: goalStars });
+    } else {
+      subText = t(data, lang, 'goalDone');
+    }
+  }
   document.getElementById('hud-sub').textContent = subText;
+  const goalFill = document.getElementById('hud-goal-fill');
+  if (goalFill) {
+    const moneyPct = Math.min(100, Math.max(0, (state.money / goalMoney) * 100));
+    goalFill.style.width = `${showGoal ? moneyPct : 0}%`;
+    goalFill.classList.toggle('done', showGoal && state.money >= goalMoney && ratingVal >= goalStars);
+  }
 
   document.getElementById('btn-book-label').textContent = t(data, lang, 'bookShort');
   document.getElementById('btn-lang').textContent = t(data, lang, 'langShort');
@@ -356,7 +378,7 @@ function renderFridgeScreen(ctx) {
   const cabinet = document.getElementById('fridge-cabinet');
   cabinet.classList.toggle('open', Boolean(view.fridgeDoorOpen));
   cabinet.classList.toggle('has-seal', getUpgradeLevel(state, 'fridge_seal') > 0);
-  cabinet.classList.toggle('has-freezer', getFreezerCapacity(state) > 0);
+  cabinet.classList.toggle('has-freezer', getFreezerCapacity(state, data) > 0);
 
   document.getElementById('fridge-door-title').textContent = t(data, lang, 'fridgeDoorTitle');
   document.getElementById('fridge-door-tap').textContent = t(data, lang, 'fridgeDoorTap');
@@ -440,14 +462,16 @@ function renderFridgeScreen(ctx) {
   const trashLabel = document.getElementById('btn-fridge-trash-label');
   const hasSelection = view.fridgeDoorOpen && view.selectedFridgeIdx >= 0 && Boolean(state.fridge[view.selectedFridgeIdx]);
   trashBtn.disabled = !hasSelection;
-  if (state.freeTrashLeft > 0) {
+  if (state.day <= (data.config?.trashFreeDays ?? 3)) {
+    trashLabel.textContent = t(data, lang, 'trashWaivedBtn');
+  } else if (state.freeTrashLeft > 0) {
     trashLabel.textContent = t(data, lang, 'trashFreeBtn', { left: state.freeTrashLeft });
   } else {
     trashLabel.textContent = t(data, lang, 'trashBtn', { cost: data.config?.trashPenalty ?? 20 });
   }
 
   // Freezer toggle button (only if fridge_freezer owned)
-  const freezeCap = getFreezerCapacity(state);
+  const freezeCap = getFreezerCapacity(state, data);
   const freezeBtn = document.getElementById('btn-fridge-freeze');
   const freezeLabel = document.getElementById('btn-fridge-freeze-label');
   if (freezeCap > 0) {
@@ -509,7 +533,12 @@ function renderStoveScreen(ctx) {
   const orderPool = customer.orders?.[lang] || customer.orders?.th || ['"{dish}"'];
   const rawOrder = orderPool[order.orderIdx % orderPool.length] || orderPool[0];
   document.getElementById('order-slip-label').textContent = t(data, lang, 'orderSlipLabel');
-  document.getElementById('cust-order-dish').textContent = recipe.name?.[lang] || recipe.id;
+  // Days 1-2, customers 2+: show the cooking method as a hint (customer 1 is taught by the spotlight)
+  const methodHintOn = state.day <= 2 && state.queueIndex >= 1;
+  const methodHintLabel = data.methods?.[recipe.method]?.stoveLabel?.[lang] || '';
+  document.getElementById('cust-order-dish').textContent = methodHintOn && methodHintLabel
+    ? `${recipe.name?.[lang] || recipe.id} · ${methodHintLabel}`
+    : (recipe.name?.[lang] || recipe.id);
   document.getElementById('cust-order').textContent = `"${formatTemplate(rawOrder, { dish: recipe.name?.[lang] || recipe.id })}"`;
 
   const storyObj = (customer.storyArc || []).find((s) => s.episode === order.episode);
@@ -565,19 +594,21 @@ function renderStoveScreen(ctx) {
   document.getElementById('wok-slots').innerHTML = slotsHtml;
   document.getElementById('wok-hint').textContent = t(data, lang, 'wokHint');
 
-  // Rider phone button (always visible so players know where to buy stock, even before unlocking)
-  const riderBtn = document.getElementById('btn-rider');
-  const maxCalls = getRiderCallsMax(state);
-  riderBtn.classList.remove('hidden');
-  if (maxCalls > 0) {
-    riderBtn.classList.remove('locked');
-    riderBtn.disabled = state.riderCallsLeft <= 0;
-    document.getElementById('btn-rider-label').textContent = t(data, lang, 'riderBtn', { left: state.riderCallsLeft });
-  } else {
-    riderBtn.classList.add('locked');
-    riderBtn.disabled = false;
-    document.getElementById('btn-rider-label').textContent = t(data, lang, 'riderBtnLocked');
+  // One-tap "cook from my recipe book": only for recipes the player has already cooked once
+  const autoBtn = document.getElementById('btn-autofill');
+  if (autoBtn) {
+    const knownIds = new Set(ctx.meta?.discoveredRecipes || []);
+    const canAuto = state.spotlightStep === 0 && !view.isCooking && canAutoFillRecipe(state, order.recipeId, knownIds);
+    autoBtn.classList.toggle('hidden', !canAuto);
+    document.getElementById('wok-hint').classList.toggle('hidden', canAuto);
+    document.getElementById('btn-autofill-label').textContent = t(data, lang, 'autoFillBtn');
   }
+
+  // Rider is on call every day from Day 1 (the phone upgrade adds calls and lowers the fee)
+  const riderBtn = document.getElementById('btn-rider');
+  riderBtn.classList.remove('hidden', 'locked');
+  riderBtn.disabled = state.riderCallsLeft <= 0;
+  document.getElementById('btn-rider-label').textContent = t(data, lang, 'riderBtn', { left: state.riderCallsLeft });
 
   // Method buttons
   const stirLocked = state.prankEvent?.effect === 'lock_stirfry';
@@ -621,7 +652,11 @@ function renderStoveScreen(ctx) {
   const drawerTipEl = document.getElementById('drawer-tip');
   if (drawerTipEl) {
     let tipText = '';
-    if (state.fridge.length === 0) {
+    const tutorialOn = state.phase === 'stove' && state.day === 1 && state.queueIndex === 0 && state.spotlightStep > 0;
+    if (tutorialOn && recipe?.ingredients?.length) {
+      const names = recipe.ingredients.map((id) => ingMap[id]?.name?.[lang] || id).join(' + ');
+      tipText = t(data, lang, 'tutorialDrawerTip', { items: names });
+    } else if (state.fridge.length === 0) {
       tipText = t(data, lang, 'drawerEmptyTip');
     } else if (state.spotlightStep === 0 && recipe?.ingredients?.length) {
       const fridgeIds = new Set(state.fridge.map((it) => it.id));
@@ -682,7 +717,14 @@ function renderSpotlight(ctx) {
       const closeBtn = document.getElementById('btn-drawer-close');
       if (closeBtn) closeBtn.classList.add('spotlight-focus');
     } else {
-      textEl.textContent = t(data, lang, 'spotlight2');
+      const spotOrder = getCurrentOrder(state);
+      const spotRecipe = (data.recipes || []).find((r) => r.id === spotOrder?.recipeId);
+      const seaNames = (spotRecipe?.seasonings || [])
+        .map((id) => (data.seasonings || []).find((s) => s.id === id)?.name?.[lang] || id)
+        .join(', ');
+      textEl.textContent = seaNames
+        ? t(data, lang, 'tutorialSeasonTip', { seasonings: seaNames })
+        : t(data, lang, 'spotlight2');
       const mRow = document.querySelector('.method-row');
       const sRow = document.getElementById('season-row');
       if (mRow) mRow.classList.add('spotlight-focus');
@@ -782,6 +824,11 @@ function renderReceiptScreen(ctx) {
       <span class="rec-ledger-label">${escapeHtml(t(data, lang, 'receiptSauceLabel'))}</span>
       <div class="rec-chip-list">${sauceHtml}</div>
     </div>
+    ${rec.starReason?.[lang] ? `
+    <div class="rec-ledger-row">
+      <span class="rec-ledger-label">${escapeHtml(t(data, lang, 'starReasonLabel'))}</span>
+      <div class="rec-chip-list"><span class="rec-chip-muted">${escapeHtml(rec.starReason[lang])}</span></div>
+    </div>` : ''}
     <div class="rec-ledger-foot">
       <span>${escapeHtml(t(data, lang, 'receiptRatingLabel'))}: ★ ${ratingAfter} ${deltaHtml}</span>
       <span>${escapeHtml(t(data, lang, 'receiptBookProgress', { cur: discoveredCount, max: totalRecipes }))}</span>
@@ -905,7 +952,7 @@ function renderNightScreen(ctx) {
 
   // Fridge overnight peek strip
   const fridgeCap = getFridgeCapacity(state, data);
-  const freezerMax = getFreezerCapacity(state);
+  const freezerMax = getFreezerCapacity(state, data);
   const freshCnt = state.fridge.filter((it) => it.stage === 'fresh').length;
   const warnCnt = state.fridge.filter((it) => it.stage === 'warn').length;
   const spoilCnt = state.fridge.filter((it) => it.stage === 'spoil').length;
@@ -1114,6 +1161,16 @@ function renderSettingsModal(ctx) {
     : t(data, lang, 'restartBtn');
   document.getElementById('set-restart-btn').classList.toggle('hidden', state.phase === 'title');
 
+  const curVer = data?.meta?.gameVersion || '1.0.0';
+  const openUpdatesBtn = document.getElementById('btn-open-updates');
+  if (openUpdatesBtn) {
+    openUpdatesBtn.textContent = t(data, lang, 'whatsNewBtn', { ver: curVer });
+  }
+  const checkUpdateBtn = document.getElementById('btn-check-update');
+  if (checkUpdateBtn) {
+    checkUpdateBtn.textContent = t(data, lang, 'updateCheckBtn');
+  }
+
   const setDonateBtn = document.getElementById('btn-settings-donate');
   if (setDonateBtn) {
     setDonateBtn.classList.toggle('hidden', !data?.config?.donateQr);
@@ -1151,19 +1208,13 @@ function renderRiderModal(ctx) {
   modal.classList.toggle('hidden', !view.riderOpen);
   if (!view.riderOpen) return;
 
-  const phoneLv = getUpgradeLevel(state, 'helper_phone');
-  const isPhoneLocked = phoneLv <= 0;
-  const phoneUpg = (data.upgrades || []).find((u) => u.id === 'helper_phone');
-  const phoneCost = phoneUpg?.cost ?? 210;
 
   document.getElementById('rider-title').textContent = t(data, lang, 'riderTitle');
   document.getElementById('rider-sub').textContent = t(data, lang, 'riderSub');
   document.getElementById('btn-rider-close').textContent = t(data, lang, 'closeBtn');
-  document.getElementById('rider-chat-hello').textContent = isPhoneLocked
-    ? t(data, lang, 'riderChatLocked')
-    : t(data, lang, 'riderChatHello');
+  document.getElementById('rider-chat-hello').textContent = t(data, lang, 'riderChatHello', { fee: getRiderFee(state, data) });
 
-  const deliveryFee = 15;
+  const deliveryFee = getRiderFee(state, data);
   const eligible = (data.ingredients || []).filter((i) => !i.isWeird);
 
   const curOrder = getCurrentOrder(state);
@@ -1172,9 +1223,6 @@ function renderRiderModal(ctx) {
 
   const catOrder = ['veg', 'pantry', 'meat'];
   const chunks = [];
-  if (isPhoneLocked) {
-    chunks.push(`<div class="rider-lock-banner">${escapeHtml(t(data, lang, 'riderLockBanner', { cost: phoneCost }))}</div>`);
-  }
   for (const cat of catOrder) {
     const groupItems = eligible.filter((i) => i.category === cat);
     if (groupItems.length === 0) continue;
@@ -1182,11 +1230,9 @@ function renderRiderModal(ctx) {
     chunks.push(`<div class="rider-cat-title">${escapeHtml(catTitle)}</div>`);
     for (const ing of groupItems) {
       const cost = (ing.baseCost || 15) + deliveryFee;
-      const lockedByLv = phoneLv < 2 && ing.category === 'meat';
       const cantAfford = state.money < cost;
-      const disabled = isPhoneLocked || lockedByLv || cantAfford || state.riderCallsLeft <= 0;
+      const disabled = cantAfford || state.riderCallsLeft <= 0;
       const name = ing.name?.[lang] || ing.id;
-      const lockNote = lockedByLv ? ` (${t(data, lang, 'riderLv2Lock')})` : '';
       const isMatch = orderIngs.has(ing.id);
       const matchBadge = isMatch ? `<span class="rider-match-tag">${escapeHtml(t(data, lang, 'riderOrderMatch'))}</span>` : '';
 
@@ -1195,12 +1241,57 @@ function renderRiderModal(ctx) {
           ${matchBadge}
           <svg class="ing-svg" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${escapeHtml(ing.id)}"/></svg>
           <div class="ing-name">${escapeHtml(name)}</div>
-          <div class="rider-cost">฿${cost}${escapeHtml(lockNote)}</div>
+          <div class="rider-cost">฿${cost}</div>
         </button>`);
     }
   }
 
   document.getElementById('rider-grid').innerHTML = chunks.join('');
+}
+
+function renderUpdateNotice(ctx) {
+  const { data, lang, view } = ctx;
+  const banner = document.getElementById('update-banner');
+  if (banner) {
+    const showBanner = Boolean(view.updateAvailableVer && !view.updateBannerDismissed);
+    banner.classList.toggle('hidden', !showBanner);
+    if (showBanner) {
+      document.getElementById('update-banner-text').textContent = t(data, lang, 'updateBannerText', {
+        ver: view.updateAvailableVer
+      });
+      document.getElementById('btn-update-refresh').textContent = t(data, lang, 'updateRefreshBtn');
+      document.getElementById('btn-update-dismiss').setAttribute('aria-label', t(data, lang, 'updateDismissAria'));
+    }
+  }
+
+  const modal = document.getElementById('modal-updates');
+  if (!modal) return;
+  const open = Boolean(view.updatesOpen);
+  modal.classList.toggle('hidden', !open);
+  if (!open) return;
+
+  const curVer = data?.meta?.gameVersion || '1.0.0';
+  document.getElementById('updates-title').textContent = t(data, lang, 'whatsNewTitle');
+  document.getElementById('updates-sub').textContent = t(data, lang, 'whatsNewSub', { ver: curVer });
+  document.getElementById('btn-updates-close').textContent = t(data, lang, 'closeBtn');
+  document.getElementById('updates-safe-note').textContent = t(data, lang, 'whatsNewNote');
+  document.getElementById('btn-updates-done').textContent = t(data, lang, 'whatsNewDoneBtn');
+
+  const entries = Array.isArray(data?.updates) ? data.updates : [];
+  document.getElementById('updates-list').innerHTML = entries.map((entry, idx) => {
+    const verLabel = t(data, lang, 'versionTag', { ver: entry.version || curVer });
+    const title = entry.title?.[lang] || '';
+    const bullets = Array.isArray(entry.items?.[lang]) ? entry.items[lang] : [];
+    const itemsHtml = bullets.map((line) => `<li>${escapeHtml(line)}</li>`).join('');
+    return `
+      <div class="update-entry ${idx === 0 ? 'latest' : ''}">
+        <div class="update-entry-head">
+          <span class="update-ver-pill">${escapeHtml(verLabel)}</span>
+          <span class="update-entry-title">${escapeHtml(title)}</span>
+        </div>
+        <ul class="update-entry-bullets">${itemsHtml}</ul>
+      </div>`;
+  }).join('');
 }
 
 export function renderApp(ctx) {
@@ -1252,6 +1343,7 @@ export function renderApp(ctx) {
   renderRiderModal(ctx);
   renderSettingsModal(ctx);
   renderDonateModal(ctx);
+  renderUpdateNotice(ctx);
 }
 
 export function wrapCanvasLines(g, text, maxWidth, lang = 'th') {

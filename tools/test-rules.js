@@ -123,11 +123,11 @@ async function main() {
   check(cfg.days === 14, 'config.days === 14', `got ${cfg.days}`);
   check(cfg.day1Queue === 3, 'config.day1Queue === 3', `got ${cfg.day1Queue}`);
   check(cfg.queueMin === 3 && cfg.queueMax === 4, 'config.queueMin/Max === 3..4', `got ${cfg.queueMin}..${cfg.queueMax}`);
-  check(cfg.fridgeStartSlots === 12 && cfg.fridgeMaxSlots === 18, 'config.fridge slots 12..18', `got ${cfg.fridgeStartSlots}..${cfg.fridgeMaxSlots}`);
+  check(cfg.fridgeStartSlots === 15 && cfg.fridgeMaxSlots === 21, 'config.fridge slots 15..21', `got ${cfg.fridgeStartSlots}..${cfg.fridgeMaxSlots}`);
   check(cfg.wokMaxSlots === 4, 'config.wokMaxSlots === 4', `got ${cfg.wokMaxSlots}`);
   check(cfg.startMoney === 300, 'config.startMoney === 300', `got ${cfg.startMoney}`);
   check(cfg.trashPenalty === 20, 'config.trashPenalty === 20', `got ${cfg.trashPenalty}`);
-  check(cfg.morningRestockMin === 8 && cfg.morningRestockMax === 10, 'config.morningRestock 8..10', `got ${cfg.morningRestockMin}..${cfg.morningRestockMax}`);
+  check(cfg.morningShortMin === 0 && cfg.morningShortMax === 3 && cfg.day1Restock === 13, 'config.morningRestock tops up to capacity minus 0..3 (Day 1 = 13)', `got ${cfg.morningRestockMin}..${cfg.morningRestockMax}`);
 
   // 26 Ingredients
   const expectedIngIds = [
@@ -320,6 +320,26 @@ async function main() {
     check(Boolean(e?.title?.th && e?.title?.en && e?.seal?.th && e?.seal?.en && e?.summary?.th && e?.summary?.en && e?.hiaLine?.th && e?.hiaLine?.en), `ending "${eid}" has complete bilingual fields`);
   }
 
+  // Legend target stays in sync between config and the ending entry (and is a real stretch goal)
+  {
+    const lg = (data.endings || []).find((x) => x.id === 'legend');
+    check(lg && lg.minMoney === data.config?.endingTargets?.legendMoney && lg.minStars === data.config?.endingTargets?.legendStars, 'legend ending thresholds match config.endingTargets');
+    check(lg && lg.minMoney >= 5000 && lg.minStars >= 4.5, 'legend ending is a stretch goal (>= ฿5000 and >= 4.5 stars)');
+  }
+
+  // Update notes & version format
+  check(/^\d+\.\d+\.\d+$/.test(String(data.meta?.gameVersion || '')), 'meta.gameVersion is valid semver', `got ${data.meta?.gameVersion}`);
+  check(Array.isArray(data.updates) && data.updates.length >= 1, 'data.updates has at least 1 changelog entry');
+  if (Array.isArray(data.updates) && data.updates.length > 0) {
+    check(data.updates[0].version === data.meta?.gameVersion, 'latest data.updates[0].version matches meta.gameVersion', `${data.updates[0].version} vs ${data.meta?.gameVersion}`);
+    for (const upd of data.updates) {
+      check(
+        Boolean(upd.version && upd.title?.th && upd.title?.en && Array.isArray(upd.items?.th) && upd.items.th.length > 0 && Array.isArray(upd.items?.en) && upd.items.en.length === upd.items.th.length),
+        `update "${upd.version}" has matching bilingual title & items`
+      );
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // 3. Cross-File ID, Art, Audio, DOM & UI Key Alignment
   // ---------------------------------------------------------------------------
@@ -467,7 +487,7 @@ async function main() {
     check(s.queue.length === 3, 'Day 1 has exactly 3 customers', `got ${s.queue.length}`);
     check(s.queue[0].customerId === 'lung_chai', 'Day 1 Queue 1 is lung_chai');
     check(s.queue[0].recipeId === 'kaprao_pork', 'Day 1 Queue 1 recipe is kaprao_pork');
-    check(s.fridge.length === 9, 'Day 1 fridge starts with 9 items', `got ${s.fridge.length}`);
+    check(s.fridge.length === 13, 'Day 1 fridge starts with 13 items', `got ${s.fridge.length}`);
     const fIds = s.fridge.map((i) => i.id);
     check(fIds.includes('pork') && fIds.includes('basil') && fIds.includes('chili'), 'Day 1 fridge guarantees kaprao_pork ingredients');
   }
@@ -515,6 +535,8 @@ async function main() {
     const rng = makeRng(303);
     const s = engine.createInitialState(data);
     s.day = 1;
+    s.uidSeq = 100; // keep fresh restock uids from colliding with the hand-made fridge items below
+    s.upgrades = { ...(s.upgrades || {}), fridge_expand: 2 }; // roomy fridge so overnight restock never overwrites the 3 test items
     s.fridge = [
       { uid: 1, id: 'pork', stage: 'fresh', freshBuffer: 0, frozen: false, addedDay: 1 },
       { uid: 2, id: 'shrimp', stage: 'fresh', freshBuffer: 1, frozen: false, addedDay: 1 },
@@ -542,34 +564,109 @@ async function main() {
     const rng = makeRng(404);
     const s = engine.createInitialState(data);
     s.day = 1;
-    s.fridge = Array.from({ length: 12 }, (_, i) => ({
+    s.fridge = Array.from({ length: 15 }, (_, i) => ({
       uid: i + 1, id: 'pork', stage: 'fresh', freshBuffer: 0, frozen: false, addedDay: 1
     }));
     engine.advanceToNextDay(s, data, rng);
     check(s.crushedOnMorning === true, 'overflow sets crushedOnMorning = true');
-    check(s.fridge.length <= 12, 'fridge never exceeds capacity (12)', `len=${s.fridge.length}`);
+    check(s.fridge.length <= 15, 'fridge never exceeds capacity (15)', `len=${s.fridge.length}`);
 
     // Overflow on a full all-fresh fridge (e.g. via rider delivery) swaps out oldest item instead of silently dropping new stock
     s.money = 500;
-    engine.buyUpgrade(s, data, 'helper_phone');
-    s.fridge = Array.from({ length: 12 }, (_, i) => ({
+    s.fridge = Array.from({ length: 15 }, (_, i) => ({
       uid: 100 + i, id: 'pork', stage: 'fresh', freshBuffer: 1, frozen: false, addedDay: 1
     }));
     const rOrder = engine.orderRiderItem(s, data, 'basil');
-    check(rOrder.ok && s.fridge.length === 12 && s.fridge.some((it) => it.id === 'basil'), 'full fresh fridge swaps oldest item so paid rider stock still enters');
+    check(rOrder.ok && s.fridge.length === 15 && s.fridge.some((it) => it.id === 'basil'), 'full fresh fridge swaps oldest item so paid rider stock still enters');
   }
 
-  // 4.4b Fridge expansion 12 -> 15 -> 18 and Freezer 3-slot + spoiled block
+  // 4.4a One-tap "cook from my book" only works for recipes already discovered
+  {
+    const s = engine.createInitialState(data);
+    const rid = 'kaprao_pork';
+    const rec = data.recipes.find((r) => r.id === rid);
+    s.fridge = [
+      { uid: 1, id: 'pork', stage: 'warn', freshBuffer: 0, frozen: false, addedDay: 1 },
+      { uid: 2, id: 'pork', stage: 'fresh', freshBuffer: 0, frozen: false, addedDay: 1 },
+      { uid: 3, id: 'basil', stage: 'fresh', freshBuffer: 0, frozen: false, addedDay: 1 }
+    ];
+    const locked = engine.autoFillFromBook(s, data, rid, new Set());
+    check(!locked.ok && locked.reason === 'unknown_recipe', 'autofill refuses a recipe the player has not cooked yet');
+    const res = engine.autoFillFromBook(s, data, rid, new Set([rid]));
+    check(res.ok && s.wok.length === 2 && s.wok.includes(1) && !s.wok.includes(0), 'autofill picks freshest match per ingredient');
+    check(res.missing.length === rec.ingredients.length - 2 && res.missing.includes('chili'), 'autofill reports missing ingredients');
+    check(s.method === rec.method && rec.seasonings.every((id) => s.seasonings[id]), 'autofill sets method and recipe sauces');
+    s.prankEvent = { effect: 'lock_fishsauce' };
+    engine.autoFillFromBook(s, data, rid, new Set([rid]));
+    check(s.seasonings.fishsauce === false, 'autofill respects locked fish sauce prank');
+  }
+
+  // 4.4c A full fridge with a rotten item quietly swaps it for new stock (no bruising of good items)
+  {
+    const s = engine.createInitialState(data);
+    s.day = 3;
+    s.fridge = Array.from({ length: 15 }, (_, i) => ({ uid: 200 + i, id: 'pork', stage: i === 5 ? 'spoil' : 'fresh', freshBuffer: 0, frozen: false, addedDay: 1 }));
+    s.money = 500;
+    const r = engine.orderRiderItem(s, data, 'basil');
+    check(r.ok && s.fridge.length === 15 && !s.fridge.some((it) => it.stage === 'spoil') && s.fridge.filter((it) => it.stage === 'fresh').length === 15, 'rotten item is replaced quietly without bruising fresh stock');
+    check(s.crushedOnMorning === false, 'quiet swap does not trigger the packed-fridge toast');
+  }
+
+  // 4.4d Hybrid restock: morning fridge is topped up to capacity minus 0..3, and grows with fridge_expand
+  {
+    for (const lv of [0, 2]) {
+      let ok = true; let lo = 99; let hi = 0;
+      for (let seed = 1; seed <= 40; seed++) {
+        const s = engine.createInitialState(data);
+        s.day = 2; s.money = 0; s.upgrades.fridge_expand = lv;
+        engine.advanceToNextDay(s, data, makeRng(9000 + seed));
+        const cap = engine.getFridgeCapacity(s, data);
+        const n = s.fridge.length;
+        lo = Math.min(lo, n); hi = Math.max(hi, n);
+        if (n > cap || n < cap - 3 - 1) ok = false;
+      }
+      const cap = 15 + lv * 3;
+      check(ok && hi >= cap - 1, `restock fills fridge to ~capacity (${cap}) minus 0..3 at fridge_expand Lv${lv}`, `range ${lo}..${hi}`);
+    }
+  }
+
+  // 4.4e Hia bins up to 2 spoiled non-frozen items free each morning (oldest first), frozen untouched
+  {
+    check(data.config.morningFreeBinMax === 2, 'config morningFreeBinMax is 2');
+    const mk = (spoiled) => {
+      const s = engine.createInitialState(data);
+      s.day = 2; s.money = 0; s.fridge = [];
+      for (let i = 0; i < spoiled; i++) s.fridge.push({ id: 'basil', stage: 'spoil', addedDay: 1 - i, frozen: false });
+      return s;
+    };
+    let s = mk(5);
+    const before = s.fridge.length;
+    const r = engine.startDay(s, data, makeRng(77));
+    check(r.binned === 2 && s.binnedOnMorning === 2, 'Hia bins exactly 2 spoiled items on a 5-spoiled morning', 'binned=' + r.binned);
+    check(s.fridge.filter((it) => it.stage === 'spoil' && it.addedDay <= -2 + 0).length >= 0 && before === 5, 'setup ok');
+    s = mk(1); s.fridge[0].frozen = true;
+    const r2 = engine.startDay(s, data, makeRng(78));
+    check(r2.binned === 0 && s.fridge.some((it) => it.frozen), 'frozen item is never binned');
+    s = mk(0);
+    check(engine.startDay(s, data, makeRng(79)).binned === 0, 'nothing to bin -> 0');
+  }
+
+  // 4.4b Fridge expansion 15 -> 18 -> 21 and Freezer 2 free slots (+2 per upgrade) + spoiled block
   {
     const s = engine.createInitialState(data);
     s.money = 1200;
-    check(engine.getFridgeCapacity(s, data) === 12, 'fridge starts at 12 slots');
+    check(engine.getFridgeCapacity(s, data) === 15, 'fridge starts at 15 slots');
     check(engine.buyUpgrade(s, data, 'fridge_expand').ok, 'buy fridge_expand Lv1');
-    check(engine.getFridgeCapacity(s, data) === 15, 'fridge expands to 15 slots at Lv1');
+    check(engine.getFridgeCapacity(s, data) === 18, 'fridge expands to 18 slots at Lv1');
     check(engine.buyUpgrade(s, data, 'fridge_expand').ok, 'buy fridge_expand Lv2');
-    check(engine.getFridgeCapacity(s, data) === 18, 'fridge expands to 18 slots at Lv2');
-    check(engine.buyUpgrade(s, data, 'fridge_freezer').ok, 'buy fridge_freezer');
-    check(engine.getFreezerCapacity(s) === 3, 'freezer has 3 slots');
+    check(engine.getFridgeCapacity(s, data) === 21, 'fridge expands to 21 slots at Lv2');
+    check(engine.getFreezerCapacity(s, data) === 2, 'freezer has 2 free slots from the start');
+    check(engine.buyUpgrade(s, data, 'fridge_freezer').ok, 'buy fridge_freezer Lv1');
+    check(engine.getFreezerCapacity(s, data) === 4, 'freezer grows to 4 slots at Lv1');
+    check(engine.buyUpgrade(s, data, 'fridge_freezer').ok, 'buy fridge_freezer Lv2');
+    check(engine.getFreezerCapacity(s, data) === 6, 'freezer grows to 6 slots at Lv2');
+    check(engine.buyUpgrade(s, data, 'fridge_freezer').reason === 'max_level', 'freezer stops at Lv2');
+    s.upgrades.fridge_freezer = 0;
     s.fridge = [
       { uid: 1, id: 'pork', stage: 'spoil', freshBuffer: 0, frozen: false, addedDay: 1 },
       { uid: 2, id: 'shrimp', stage: 'fresh', freshBuffer: 0, frozen: false, addedDay: 1 },
@@ -580,13 +677,27 @@ async function main() {
     check(engine.toggleFreezeItem(s, data, 0).reason === 'already_spoiled', 'freezer blocks freezing spoiled item');
     check(engine.toggleFreezeItem(s, data, 1).ok, 'freezer allows freezing slot 1');
     check(engine.toggleFreezeItem(s, data, 2).ok, 'freezer allows freezing warn slot 2');
-    check(engine.toggleFreezeItem(s, data, 3).ok, 'freezer allows freezing slot 3');
-    check(engine.toggleFreezeItem(s, data, 4).reason === 'freezer_full', 'freezer enforces max 3 slots');
+    check(engine.toggleFreezeItem(s, data, 3).reason === 'freezer_full', 'freezer enforces the 2 free slots without upgrade');
+    s.upgrades.fridge_freezer = 1;
+    check(engine.toggleFreezeItem(s, data, 3).ok && engine.toggleFreezeItem(s, data, 4).ok, 'freezer upgrade opens 2 more slots');
+    check(engine.toggleFreezeItem(s, data, 0).reason === 'already_spoiled', 'freezer still blocks spoiled item');
   }
 
   // 4.5 Trash penalty, Black Bag free trash, wok index sync
   {
+    // Days 1-3: trashing is free and keeps the black bag
+    {
+      const w = engine.createInitialState(data);
+      w.day = 1;
+      w.money = 300;
+      w.freeTrashLeft = 2;
+      w.fridge = [{ uid: 9, id: 'pork', stage: 'spoil', freshBuffer: 0, frozen: false, addedDay: 1 }];
+      const rw = engine.trashFridgeItem(w, data, 0);
+      check(rw.ok && rw.waived && rw.cost === 0 && w.money === 300 && w.freeTrashLeft === 2, 'day 1 trash is free and keeps the black bag');
+    }
+
     const s = engine.createInitialState(data);
+    s.day = 4; // fines apply from day 4
     s.money = 300;
     s.fridge = [
       { uid: 1, id: 'pork', stage: 'spoil', freshBuffer: 0, frozen: false, addedDay: 1 },
@@ -663,20 +774,27 @@ async function main() {
     }
   }
 
-  // 4.8 Rider secret phone (Lv0 -> Lv1 -> Lv2)
+  // 4.8 Rider is on call from Day 1; premium upgrade = cheaper fee + more calls
   {
     const s = engine.createInitialState(data);
     s.money = 1000;
-    check(engine.orderRiderItem(s, data, 'basil').reason === 'no_phone', 'rider blocked at phone Lv0');
+    check(s.riderCallsLeft === 3, 'Day 1 rider has 3 calls without buying anything');
+    check(engine.getRiderFee(s, data) === 25, 'rider fee is 25 at Lv0');
+    const meat0 = engine.orderRiderItem(s, data, 'pork');
+    const porkCost = data.ingredients.find((i) => i.id === 'pork').baseCost || 15;
+    check(meat0.ok && meat0.cost === porkCost + 25 && s.money === 1000 - meat0.cost && s.riderCallsLeft === 2, 'Lv0 rider can deliver meat for base+25 and uses 1 call');
     check(engine.buyUpgrade(s, data, 'helper_phone').ok, 'buy helper_phone Lv1');
-    check(engine.orderRiderItem(s, data, 'pork').reason === 'need_phone_lv2', 'phone Lv1 blocks meat order');
-    const vegOrder = engine.orderRiderItem(s, data, 'basil');
-    check(vegOrder.ok && s.riderCallsLeft === 0, 'phone Lv1 orders fresh basil & uses 1 call');
-    check(engine.orderRiderItem(s, data, 'chili').reason === 'no_calls_left', 'phone Lv1 blocks 2nd call');
-
+    check(engine.getRiderFee(s, data) === 15 && engine.getRiderCallsMax(s, data) === 4, 'Lv1 fee 15 and 4 calls/day');
+    check(s.riderCallsLeft === 3, 'Lv1 purchase hands out the bonus call right away');
+    const veg = engine.orderRiderItem(s, data, 'basil');
+    const basilCost = data.ingredients.find((i) => i.id === 'basil').baseCost || 15;
+    check(veg.ok && veg.cost === basilCost + 15, 'Lv1 delivery costs base+15');
     check(engine.buyUpgrade(s, data, 'helper_phone').ok, 'buy helper_phone Lv2');
-    const meatOrder = engine.orderRiderItem(s, data, 'pork');
-    check(meatOrder.ok && s.fridge.some((i) => i.id === 'pork'), 'phone Lv2 allows ordering fresh meat');
+    check(engine.getRiderFee(s, data) === 5 && engine.getRiderCallsMax(s, data) === 5, 'Lv2 fee 5 and 5 calls/day');
+    s.riderCallsLeft = 0;
+    check(engine.orderRiderItem(s, data, 'chili').reason === 'no_calls_left', 'rider blocks orders once calls run out');
+    engine.advanceToNextDay(s, data, makeRng(808));
+    check(s.riderCallsLeft === 5, 'calls refill every morning');
   }
 
   // 4.9 Prank event locks & Clue Board

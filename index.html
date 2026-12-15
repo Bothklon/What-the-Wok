@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ครัววุ่นวายของไอเฮียต้อม · What the Wok, Hia Tom!</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=1.0.1">
 </head>
 <body>
   <!-- Sprite definitions injected dynamically from js/art.js (with safe fallback) -->
@@ -68,6 +68,10 @@
         <path d="M5.6 11.4h10v2.8a4.3 4.3 0 0 1-4.3 4.3H9.9a4.3 4.3 0 0 1-4.3-4.3v-2.8z" fill="#7A4B2A"/>
         <path d="M3.5 21.2h14.6" stroke="#231A14" stroke-width="1.8" stroke-linecap="round"/>
       </symbol>
+      <symbol id="ui-bell" viewBox="0 0 24 24">
+        <path d="M12 3.2v1.6M6.5 10.5a5.5 5.5 0 0 1 11 0v4.2l1.8 2.2H4.7l1.8-2.2z" fill="#F4C752" stroke="#231A14" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9.6 18.8a2.6 2.6 0 0 0 4.8 0" fill="none" stroke="#231A14" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -100,6 +104,7 @@
             </div>
             <div class="hud-meter-row">
               <div class="hud-star-bar" aria-hidden="true"><i class="hud-star-fill" id="hud-star-fill"></i></div>
+              <div class="hud-goal-bar" aria-hidden="true"><i class="hud-goal-fill" id="hud-goal-fill"></i></div>
               <div class="hud-sub" id="hud-sub">ร้านเฮียต้อม</div>
             </div>
           </div>
@@ -279,6 +284,9 @@
                 </div>
                 <div class="wok-slots" id="wok-slots"></div>
                 <div class="wok-foot">
+                  <button type="button" class="rider-mini-btn autofill-btn hidden" id="btn-autofill">
+                    <span id="btn-autofill-label">ทำตามสมุดสูตร</span>
+                  </button>
                   <span class="wok-hint" id="wok-hint">แตะชิ้นของเพื่อเอาออก หรือเปิดตู้เย็นเพิ่ม</span>
                   <button type="button" class="rider-mini-btn hidden" id="btn-rider">
                     <svg class="ic" aria-hidden="true"><use href="#ui-phone"/></svg>
@@ -474,6 +482,10 @@
               <button type="button" class="paper-btn btn-paper" id="btn-replay-tut">เปิดบทสอนวันแรกอีกครั้ง</button>
               <button type="button" class="paper-btn btn-primary" id="set-restart-btn">เริ่มรอบใหม่ 14 วัน</button>
             </div>
+            <div class="settings-row">
+              <button type="button" class="paper-btn btn-paper" id="btn-open-updates">ดูอัปเดตล่าสุด</button>
+              <button type="button" class="paper-btn btn-paper" id="btn-check-update">เช็กอัปเดตใหม่</button>
+            </div>
             <button type="button" class="paper-btn btn-coffee hidden" id="btn-settings-donate">
               <svg class="ic" aria-hidden="true"><use href="#ui-coffee"/></svg>
               <span id="settings-donate-label">เลี้ยงกาแฟผู้พัฒนา</span>
@@ -488,7 +500,7 @@
           <div class="rider-phone-notch" aria-hidden="true"></div>
           <div class="modal-head">
             <div>
-              <div class="modal-title" id="rider-title">มือถือแอบสั่งของ</div>
+              <div class="modal-title" id="rider-title">พี่ส่งของแอบส่งหลังร้าน</div>
               <div class="modal-sub" id="rider-sub">เลือกของสด 1 ชิ้นส่งด่วนหลังร้าน</div>
             </div>
             <button type="button" class="drawer-close" id="btn-rider-close">ปิด</button>
@@ -522,6 +534,33 @@
         </div>
       </div>
 
+      <!-- ==================== MODAL: WHAT'S NEW / UPDATE NOTE ==================== -->
+      <div class="modal-backdrop hidden" id="modal-updates" role="dialog" aria-modal="true">
+        <div class="modal-sheet updates-sheet">
+          <div class="modal-head">
+            <div class="updates-head-title">
+              <svg class="updates-hia-av" viewBox="0 0 64 74" aria-hidden="true"><use href="#hia-tom"/></svg>
+              <div>
+                <div class="modal-title" id="updates-title">โน้ตอัปเดตจากไอเฮียต้อม</div>
+                <div class="modal-sub" id="updates-sub">รุ่น 1.0.1 · ของใหม่ที่เพิ่งปรับปรุงในร้าน</div>
+              </div>
+            </div>
+            <button type="button" class="drawer-close" id="btn-updates-close">ปิด</button>
+          </div>
+          <div class="updates-list" id="updates-list"></div>
+          <div class="updates-safe-note" id="updates-safe-note">เซฟเกมเดิมของคุณยังอยู่ครบทุกวัน เล่นต่อได้ทันทีครับ</div>
+          <button type="button" class="paper-btn btn-primary" id="btn-updates-done">รับทราบ ลุยครัวต่อ!</button>
+        </div>
+      </div>
+
+      <!-- Floating Update Available Banner -->
+      <div class="update-banner hidden" id="update-banner" role="status" aria-live="polite">
+        <svg class="ic update-banner-ic" aria-hidden="true"><use href="#ui-bell"/></svg>
+        <div class="update-banner-text" id="update-banner-text"></div>
+        <button type="button" class="update-refresh-btn" id="btn-update-refresh">รีเฟรชเลย</button>
+        <button type="button" class="update-dismiss-btn" id="btn-update-dismiss" aria-label="ปิดแถบแจ้งอัปเดต">×</button>
+      </div>
+
       <!-- Spotlight dimming layer (only highlights active step, pointer-events: none) -->
       <div class="spotlight-veil hidden" id="spotlight-veil" aria-hidden="true"></div>
 
@@ -530,6 +569,6 @@
     </div>
   </main>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=1.0.1"></script>
 </body>
 </html>

@@ -65,10 +65,14 @@ function build() {
     'js/main.js',
     `const { ${uiExportsFromEngine.join(', ')} } = __engine;\nconst { ${uiExports.join(', ')} } = __ui;`,
     (src) => {
-      // Replace loadGameData() fetch with embedded window.__GAME_DATA__
+      // Replace loadGameData() and fetchRemoteGameMeta() with offline single-file versions
       let out = src.replace(
         /function loadGameData\(\)\s*\{[\s\S]*?\n\}/,
         'function loadGameData() {\n  return Promise.resolve(window.__GAME_DATA__);\n}'
+      );
+      out = out.replace(
+        /function fetchRemoteGameMeta\(\)\s*\{[\s\S]*?\n\}/,
+        'function fetchRemoteGameMeta() {\n  return Promise.resolve(null);\n}'
       );
       // Replace dynamic imports of ./art.js and ./audio.js with bundled modules
       out = out.replace(
@@ -104,11 +108,11 @@ function build() {
 
   let html = read('index.html');
   html = html.replace(
-    /<link\s+rel="stylesheet"\s+href="css\/style\.css"\s*\/?>/,
+    /<link\s+rel="stylesheet"\s+href="css\/style\.css(?:\?[^"]*)?"\s*\/?>/,
     () => `<style>\n${css}\n</style>`
   );
   html = html.replace(
-    /<script\s+type="module"\s+src="js\/main\.js"><\/script>/,
+    /<script\s+type="module"\s+src="js\/main\.js(?:\?[^"]*)?"><\/script>/,
     () => `<script>window.__GAME_DATA__ = ${safeScript(gameDataJson)};</script>\n  <script>\n${safeScript(combinedScript)}\n  </script>`
   );
 

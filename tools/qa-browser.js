@@ -474,7 +474,14 @@ async function main() {
       await cdp.click('#morning-grid [data-action="select-fridge"]', 0);
       await cdp.click('#btn-fridge-trash');
       const moneyAfterTrash = await cdp.evalJs('document.getElementById("hud-money").textContent');
-      if (moneyBeforeTrash === moneyAfterTrash) {
+      // Days 1-3 are fine-free (trashFreeDays), so money should stay the same there
+      const dayNumTrash = Number(await cdp.evalJs('document.getElementById("hud-day-num").textContent'));
+      const freeDaysTrash = 3;
+      const trashWaived = dayNumTrash <= freeDaysTrash;
+      if (trashWaived && moneyBeforeTrash !== moneyAfterTrash) {
+        criticalIssues.push(`${vp.name}: day ${dayNumTrash} trash should be free but money changed (${moneyBeforeTrash} -> ${moneyAfterTrash})`);
+      }
+      if (!trashWaived && moneyBeforeTrash === moneyAfterTrash) {
         criticalIssues.push(`${vp.name}: trashing fridge item did not update money (${moneyBeforeTrash})`);
       }
 
