@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ครัววุ่นวายของไอเฮียต้อม · What the Wok, Hia Tom!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Sprite definitions injected dynamically from js/art.js (with safe fallback) -->
+  <div id="svg-defs-host" aria-hidden="true"></div>
+
+  <!-- Shared small UI SVG icons (no raw system emojis) -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="ui-star" viewBox="0 0 24 24">
+        <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5L2.6 9.2l6.5-.9z" fill="currentColor" stroke="#231A14" stroke-width="1.6" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ui-coin" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" fill="#F2C94C" stroke="#231A14" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="6.4" fill="none" stroke="#B7791F" stroke-width="1.4"/>
+        <path d="M12 7v10M9.8 9.2h3.1a1.7 1.7 0 0 1 0 3.4H9.8m0 0h3.5a1.8 1.8 0 0 1 0 3.6H9.8" fill="none" stroke="#231A14" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ui-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ui-book" viewBox="0 0 24 24">
+        <path d="M5 4.5h11a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 0 5 22V4.5z" fill="#FCEBA6" stroke="#231A14" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H18.5M9 9h6M9 12.5h5" fill="none" stroke="#231A14" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ui-sound-on" viewBox="0 0 24 24">
+        <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#231A14" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M16.8 8.5a5 5 0 0 1 0 7M19.3 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#231A14" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ui-sound-off" viewBox="0 0 24 24">
+        <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#231A14" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="#B8332A" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ui-snow" viewBox="0 0 24 24">
+        <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 5.2L12 7.2l2.5-2M9.5 18.8L12 16.8l2.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ui-phone" viewBox="0 0 24 24">
+        <rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2" fill="#F6EFE0" stroke="#231A14" stroke-width="1.9"/>
+        <rect x="8.8" y="5.6" width="6.4" height="10.4" fill="#A8D5BA" stroke="#231A14" stroke-width="1.2"/>
+        <circle cx="12" cy="18.6" r="1" fill="#231A14"/>
+      </symbol>
+      <symbol id="ui-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10.5" width="14" height="10" rx="2" fill="#EADEC5" stroke="#231A14" stroke-width="1.8"/>
+        <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7" fill="none" stroke="#231A14" stroke-width="1.9"/>
+      </symbol>
+      <symbol id="ui-save" viewBox="0 0 24 24">
+        <path d="M12 3.5v11.5M7.8 10.8L12 15l4.2-4.2M5 17.5v2h14v-2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ui-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="#231A14" stroke-width="1.8"/>
+        <ellipse cx="12" cy="12" rx="4.2" ry="9" fill="none" stroke="#231A14" stroke-width="1.5"/>
+        <path d="M3.5 9.2h17M3.5 14.8h17" fill="none" stroke="#231A14" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="ui-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" fill="none" stroke="#231A14" stroke-width="2"/>
+        <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="#231A14" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="6.8" fill="none" stroke="#231A14" stroke-width="1.8"/>
+      </symbol>
+      <symbol id="ui-coffee" viewBox="0 0 24 24">
+        <path d="M8 6.4c0-1.3 1-1.7 1-2.9M12 5.9c0-1.3 1-1.7 1-2.9M16 6.4c0-1.3 1-1.7 1-2.9" fill="none" stroke="#8A5A2B" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M4.5 9.2h12.2v5.6a5.4 5.4 0 0 1-5.4 5.4H9.9a5.4 5.4 0 0 1-5.4-5.4V9.2z" fill="#FFFDF7" stroke="#231A14" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M16.7 10.6h2a2.6 2.6 0 0 1 0 5.2h-2" fill="none" stroke="#231A14" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M5.6 11.4h10v2.8a4.3 4.3 0 0 1-4.3 4.3H9.9a4.3 4.3 0 0 1-4.3-4.3v-2.8z" fill="#7A4B2A"/>
+        <path d="M3.5 21.2h14.6" stroke="#231A14" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="tabletop">
+    <div class="phone" id="app-stage" role="application" aria-label="ครัววุ่นวายของไอเฮียต้อม">
+      <div class="grain" aria-hidden="true"></div>
+
+      <!-- Shared Pinned Paper HUD -->
+      <header class="hud hidden" id="hud">
+        <div class="hud-card">
+          <span class="pin l" aria-hidden="true"></span>
+          <span class="pin r" aria-hidden="true"></span>
+
+          <div class="hud-day">
+            <small id="hud-day-label">วันที่</small>
+            <b id="hud-day-num">1</b>
+          </div>
+
+          <div class="hud-mid">
+            <div class="hud-row">
+              <span class="hud-money">
+                <svg class="ic" aria-hidden="true"><use href="#ui-coin"/></svg>
+                <span id="hud-money">฿300</span>
+              </span>
+              <span class="hud-star">
+                <svg class="ic star" aria-hidden="true"><use href="#ui-star"/></svg>
+                <span id="hud-rating">4.0</span>
+              </span>
+              <span class="hud-queue" id="hud-queue">คิว 1/3</span>
+            </div>
+            <div class="hud-meter-row">
+              <div class="hud-star-bar" aria-hidden="true"><i class="hud-star-fill" id="hud-star-fill"></i></div>
+              <div class="hud-sub" id="hud-sub">ร้านเฮียต้อม</div>
+            </div>
+          </div>
+
+          <div class="hud-tools">
+            <button type="button" class="hud-mini-btn" id="btn-book" aria-label="สมุดเมนูร้าน">
+              <svg class="ic" aria-hidden="true"><use href="#ui-book"/></svg>
+              <span id="btn-book-label">เมนู</span>
+            </button>
+            <button type="button" class="hud-icon-btn" id="btn-sound" aria-label="เสียง">
+              <svg class="ic" id="hud-sound-ic" aria-hidden="true"><use href="#ui-sound-on"/></svg>
+            </button>
+            <button type="button" class="hud-icon-btn" id="btn-lang" aria-label="สลับภาษา">ไทย</button>
+            <button type="button" class="hud-icon-btn" id="btn-settings" aria-label="ตั้งค่า">
+              <svg class="ic" aria-hidden="true"><use href="#ui-gear"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== SCREEN 0: TITLE (POSTER COVER) ==================== -->
+      <section class="screen title-bg active" id="scr-title" aria-label="หน้าแรก">
+        <div class="title-stack">
+          <button type="button" class="cover-hero cover-hero-btn" id="title-puppet" aria-label="แตะทักไอเฮียต้อม"></button>
+          <div class="cover-quip hidden" id="title-quip" role="status" aria-live="polite"></div>
+
+          <div class="cover-poster">
+            <span class="tape" aria-hidden="true"></span>
+            <div class="title-sign" id="title-sign-html">
+              ครัว<span class="patch">วุ่นวาย</span>ของ<span class="patch p2">ไอ</span>เฮียต้อม
+            </div>
+            <div class="title-slogan" id="title-slogan">อร่อยไม่ซ้ำ จำสูตรไม่ได้</div>
+
+            <div class="cover-meta-bar">
+              <div class="cover-seals" id="title-seals">
+                <span class="seal-dot" data-seal="legend" aria-hidden="true"></span>
+                <span class="seal-dot" data-seal="survivor" aria-hidden="true"></span>
+                <span class="seal-dot" data-seal="bankrupt" aria-hidden="true"></span>
+                <span class="cover-meta-text" id="title-seals-label">ตราฉากจบที่สะสม 0/3</span>
+              </div>
+              <div class="cover-stamp" id="title-recipes-badge">สูตรที่เปิดแล้ว 0/20</div>
+            </div>
+
+            <div class="title-actions">
+              <button type="button" class="paper-btn btn-gold hidden" id="btn-continue">เล่นต่อ</button>
+              <button type="button" class="paper-btn btn-primary" id="btn-start-new">เปิดร้านใหม่</button>
+              <div class="title-sub-row">
+                <button type="button" class="paper-btn btn-paper" id="title-book-btn">สมุดเมนูร้าน</button>
+                <button type="button" class="paper-btn btn-paper" id="title-settings-btn">ตั้งค่า / ย้ายเซฟ</button>
+              </div>
+              <div class="title-util-row">
+                <button type="button" class="hud-mini-btn" id="title-sound-btn">เสียง: เปิด</button>
+                <button type="button" class="hud-mini-btn" id="title-lang-btn">ภาษา: ไทย</button>
+              </div>
+            </div>
+
+            <div class="alley-cross-tag" id="title-alley-tag">✦ ซอยเดียวกับตำหนักแก้กรรม &amp; หอนี้มีเรื่อง ✦</div>
+          </div>
+
+          <button type="button" class="cover-coffee-card hidden" id="btn-title-donate">
+            <span class="tape coffee-tape" aria-hidden="true"></span>
+            <span class="coffee-cup-badge" aria-hidden="true">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#ui-coffee"/></svg>
+            </span>
+            <span class="coffee-card-copy">
+              <span class="coffee-card-title" id="title-donate-btn-label">เลี้ยงกาแฟผู้พัฒนา</span>
+              <span class="coffee-card-sub" id="title-donate-sub">ไม่มีของแถมในเกม · ดาวร้านไม่เพิ่ม แต่คนทำยิ้มกว้าง</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 0B: 4-PANEL COMIC INTRO ==================== -->
+      <section class="screen intro-bg" id="scr-intro" aria-label="บทนำเปิดร้าน">
+        <div class="intro-head">
+          <div class="intro-brand" id="intro-brand">ครัววุ่นวายของไอเฮียต้อม</div>
+          <button type="button" class="hud-mini-btn" id="btn-skip-intro">ข้าม</button>
+        </div>
+        <div class="intro-grid" id="intro-panels"></div>
+        <button type="button" class="paper-btn btn-gold intro-next-btn" id="btn-intro-next">แตะเพื่อเปิดช่องถัดไป</button>
+      </section>
+
+      <!-- ==================== SCREEN 1: MORNING FRIDGE ==================== -->
+      <section class="screen fridge-bg" id="scr-fridge" aria-label="ตู้เย็นตอนเช้า">
+        <div class="fridge-top-bar">
+          <div class="fridge-header">
+            <span id="fridge-cap-text">ตู้เย็นร้าน (0/9 ช่อง)</span>
+            <div class="legend-dots">
+              <span class="dot-tag"><i class="dot dot-fresh"></i><span id="leg-fresh">สด</span></span>
+              <span class="dot-tag"><i class="dot dot-warn"></i><span id="leg-warn">ป้ายเหลือง</span></span>
+              <span class="dot-tag"><i class="dot dot-spoil"></i><span id="leg-spoil">บูด!</span></span>
+            </div>
+          </div>
+          <div class="hia-mini-strip hidden" id="hia-mini-strip">
+            <span class="prank-pill hidden" id="prank-pill-open">เรื่องป่วนวันนี้</span>
+            <span id="hia-open-text"></span>
+          </div>
+        </div>
+
+        <div class="fridge-cabinet" id="fridge-cabinet">
+          <div class="fridge-interior" id="fridge-interior">
+            <div class="fridge-shelf" id="morning-grid"></div>
+            <div class="fridge-scroll-fade hidden" id="fridge-scroll-fade">
+              <span id="fridge-scroll-hint">เลื่อนดูชั้นล่างเพิ่ม</span>
+            </div>
+          </div>
+
+          <button type="button" class="fridge-door" id="btn-fridge-door" aria-label="เปิดประตูตู้เย็น">
+            <span class="fridge-door-plate" id="fridge-door-title">ตู้เย็นร้านไอเฮียต้อม</span>
+            <div class="hia-note" id="hia-note-box">
+              <div class="tape" aria-hidden="true"></div>
+              <div class="hia-avatar" id="hia-note-avatar"></div>
+              <div class="hia-note-head">
+                <span class="hia-note-title" id="hia-note-title">โน้ตหน้าตู้เย็น · ไอเฮียต้อม</span>
+                <span class="prank-pill hidden" id="prank-pill">เรื่องป่วนวันนี้</span>
+              </div>
+              <div class="hia-note-text" id="hia-note-text"></div>
+            </div>
+            <span class="fridge-handle" aria-hidden="true"></span>
+            <span class="fridge-door-tap" id="fridge-door-tap">แตะเปิดประตูตู้เย็น</span>
+          </button>
+        </div>
+
+        <div class="fridge-select-bar" id="fridge-select-bar"></div>
+
+        <div class="fridge-actions">
+          <button type="button" class="paper-btn btn-trash" id="btn-fridge-trash">
+            <svg class="ic" aria-hidden="true"><use href="#ui-trash"/></svg>
+            <span id="btn-fridge-trash-label">แอบทิ้งของบูด (-฿20)</span>
+          </button>
+          <button type="button" class="paper-btn btn-freeze hidden" id="btn-fridge-freeze">
+            <svg class="ic" aria-hidden="true"><use href="#ui-snow"/></svg>
+            <span id="btn-fridge-freeze-label">แช่ฟรีซ</span>
+          </button>
+          <button type="button" class="paper-btn btn-primary" id="btn-open-stove">เปิดเตารับลูกค้า!</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: KITCHEN STAGE ==================== -->
+      <section class="screen" id="scr-stove" aria-label="หน้าเตาปรุงอาหาร">
+        <div class="stage-wrap">
+          <div class="theater-top">
+            <div class="stall-backdrop" id="stall-backdrop" aria-hidden="true"></div>
+            <div class="shop-sign" id="stove-shop-sign">
+              ครัว<span class="patch">วุ่นวาย</span>ของ<span class="patch p2">ไอ</span>เฮียต้อม
+            </div>
+            <div class="stage-badges" id="stage-badges"></div>
+
+            <div class="bubble" id="cust-bubble">
+              <div class="bubble-name" id="cust-name"></div>
+              <div class="order-ticket" id="cust-order-ticket">
+                <span class="order-ticket-tag" id="order-slip-label">ใบออเดอร์</span>
+                <span class="order-ticket-dish" id="cust-order-dish"></span>
+              </div>
+              <div class="bubble-text" id="cust-order"></div>
+              <div class="bubble-story hidden" id="cust-story"></div>
+            </div>
+
+            <div class="traits" id="cust-traits"></div>
+            <div class="puppet-box" id="puppet-stage"></div>
+          </div>
+
+          <div class="counter">
+            <!-- Day 1 Queue 1 Spotlight Guide Banner -->
+            <div class="spotlight-bar hidden" id="spotlight-bar">
+              <span class="spot-dot" aria-hidden="true"></span>
+              <span class="spot-msg" id="spotlight-text">1. แตะเปิดตู้เย็นเลือกของ</span>
+              <button type="button" class="spot-skip-btn" id="btn-skip-tut">ข้ามบทสอน</button>
+            </div>
+
+            <div class="stove-area" id="stove-area">
+              <div class="stove-visual" id="stove-svg"></div>
+              <div class="stove-right">
+                <div class="wok-label">
+                  <span id="wok-mode-text">ผัดกระทะเหล็ก</span>
+                  <span id="wok-count">0/4 ชิ้น</span>
+                </div>
+                <div class="wok-slots" id="wok-slots"></div>
+                <div class="wok-foot">
+                  <span class="wok-hint" id="wok-hint">แตะชิ้นของเพื่อเอาออก หรือเปิดตู้เย็นเพิ่ม</span>
+                  <button type="button" class="rider-mini-btn hidden" id="btn-rider">
+                    <svg class="ic" aria-hidden="true"><use href="#ui-phone"/></svg>
+                    <span id="btn-rider-label">พี่ส่งของ</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="method-row">
+              <button type="button" class="m-btn active" id="m-stirfry" data-method="stirfry">ผัด</button>
+              <button type="button" class="m-btn" id="m-boil" data-method="boil">ต้ม</button>
+              <button type="button" class="m-btn" id="m-fry" data-method="fry">ทอด</button>
+              <button type="button" class="m-btn fridge-open" id="btn-fridge-drawer">เปิดตู้เย็น (0)</button>
+            </div>
+
+            <div class="season-row" id="season-row"></div>
+
+            <button type="button" class="paper-btn btn-primary serve-btn" id="btn-serve">ตักเสิร์ฟลูกค้า!</button>
+
+            <div class="hia-peek hidden" id="hia-peek" aria-hidden="true">
+              <div class="hia-peek-av"><svg viewBox="0 0 64 74" aria-hidden="true"><use href="#hia-tom"/></svg></div>
+              <div class="hia-peek-text" id="hia-peek-text"></div>
+            </div>
+
+            <!-- Overlay Sheet: Fridge Drawer -->
+            <div class="drawer" id="fridge-drawer" aria-hidden="true">
+              <div class="drawer-head">
+                <span id="drawer-title">หยิบของจากตู้เย็น (สูงสุด 4 ชิ้น)</span>
+                <button type="button" class="drawer-close" id="btn-drawer-close">ปิด</button>
+              </div>
+              <div class="drawer-grid" id="drawer-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: RECEIPT REVIEW CARD ==================== -->
+      <section class="screen receipt-bg" id="scr-receipt" aria-label="ใบเสร็จรีวิว">
+        <div class="receipt-paper" id="receipt-card">
+          <span class="tape rec-tape" aria-hidden="true"></span>
+          <div class="rec-top">
+            <div class="rec-brand" id="rec-brand">ครัววุ่นวายของไอเฮียต้อม · What the Wok, Hia Tom!</div>
+            <div class="rec-meta" id="rec-meta">ใบเสร็จรีวิว วันที่ 1</div>
+          </div>
+
+          <div class="rec-stage">
+            <div class="rec-method-pill" id="rec-method-pill">ผัดกระทะเหล็ก</div>
+            <div class="stamp" id="rec-stamp">★ 5 ดาว</div>
+            <div class="prank-stamp hidden" id="rec-prank-stamp"></div>
+            <div class="rec-dish-wrap" id="rec-dish-svg"></div>
+            <div class="rec-face-wrap" id="rec-face-svg"></div>
+          </div>
+
+          <div class="dish-title-row">
+            <div class="dish-title" id="rec-dish-name"></div>
+            <span class="pay-pill" id="rec-pay">+฿65</span>
+          </div>
+
+          <div class="rec-ledger" id="rec-ledger"></div>
+
+          <div class="review-wrap">
+            <div class="rec-cust-meta" id="rec-cust-meta"></div>
+            <div class="review-box" id="rec-review"></div>
+          </div>
+          <div class="story-after hidden" id="rec-story-after"></div>
+
+          <div class="hia-comment">
+            <div class="hia-avatar-mini" id="rec-hia-avatar" aria-hidden="true"></div>
+            <span class="hia-comment-text" id="rec-hia"></span>
+            <span class="hashtag" id="rec-hashtag">#ไอเฮียต้อม</span>
+          </div>
+        </div>
+
+        <div class="rec-btns">
+          <button type="button" class="paper-btn btn-paper" id="btn-save-receipt">
+            <svg class="ic" aria-hidden="true"><use href="#ui-save"/></svg>
+            <span id="btn-save-receipt-label">เซฟรูปใบเสร็จ</span>
+          </button>
+          <button type="button" class="paper-btn btn-primary" id="btn-next-queue">รับลูกค้าคนต่อไป</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: NIGHT UPGRADE SHOP ==================== -->
+      <section class="screen night-bg" id="scr-night" aria-label="ปิดร้านแต่งครัว">
+        <div class="night-theater">
+          <div class="stall-backdrop" id="night-backdrop" aria-hidden="true"></div>
+          <div class="night-puppet" id="night-puppet" aria-hidden="true"></div>
+          <div class="night-head-card">
+            <span class="pin l" aria-hidden="true"></span>
+            <span class="pin r" aria-hidden="true"></span>
+            <div class="night-title" id="night-title">ปิดร้านแต่งครัว · จบวันที่ 1</div>
+            <div class="night-stats-row" id="night-stats-row"></div>
+            <div class="night-summary hidden" id="night-summary">วันนี้รับแขก 3 คน | เงินร้าน ฿300</div>
+            <div class="night-hia" id="night-hia-line"></div>
+          </div>
+        </div>
+
+        <div class="track-tabs" id="track-tabs" role="tablist">
+          <button type="button" class="track-tab active" data-track="fridge">ตู้เย็น</button>
+          <button type="button" class="track-tab" data-track="stove">เตา</button>
+          <button type="button" class="track-tab" data-track="helper">ตัวช่วย</button>
+          <button type="button" class="track-tab" data-track="front">หน้าร้าน</button>
+        </div>
+
+        <div class="upgrade-list" id="upgrade-list"></div>
+
+        <div class="night-fridge-peek" id="night-fridge-peek">
+          <div class="night-fridge-top">
+            <span class="night-fridge-head" id="night-fridge-head">ตู้เย็นคืนนี้</span>
+            <div class="night-fridge-pills" id="night-fridge-pills"></div>
+          </div>
+          <div class="night-fridge-icons" id="night-fridge-icons"></div>
+          <div class="night-warn" id="night-warn">ของที่เหลือในตู้เย็นจะเก่าลง 1 ขั้นในเช้าพรุ่งนี้</div>
+        </div>
+
+        <div class="night-actions">
+          <button type="button" class="paper-btn btn-primary" id="btn-next-day">เปิดร้านวันพรุ่งนี้</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: DAY 14 ENDING ==================== -->
+      <section class="screen ending-bg" id="scr-ending" aria-label="สรุปผล 14 วัน">
+        <div class="ending-paper">
+          <div class="ending-seal" id="ending-seal">ร้านเด็ดระดับตำนาน</div>
+          <div class="ending-title" id="ending-title">เชฟมือทองแห่งซอยเฮียต้อม</div>
+          <div class="ending-puppet" id="ending-puppet"></div>
+          <div class="ending-stats" id="ending-stats"></div>
+          <div class="ending-summary" id="ending-summary"></div>
+          <div class="ending-hia" id="ending-hia"></div>
+        </div>
+
+        <div class="ending-actions">
+          <button type="button" class="paper-btn btn-primary" id="btn-endless">เปิดร้านต่อ (ไม่มีวันจบ)</button>
+          <button type="button" class="paper-btn btn-paper" id="btn-restart-ending">เริ่มรอบใหม่ 14 วัน</button>
+          <button type="button" class="paper-btn btn-coffee hidden" id="btn-ending-donate">
+            <svg class="ic" aria-hidden="true"><use href="#ui-coffee"/></svg>
+            <span id="ending-donate-label">เลี้ยงกาแฟผู้พัฒนา</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL: RECIPE BOOK & SETTINGS ==================== -->
+      <div class="modal-backdrop hidden" id="modal-book" role="dialog" aria-modal="true">
+        <div class="modal-sheet book-sheet">
+          <div class="book-spiral" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="modal-head">
+            <div>
+              <div class="modal-title" id="book-title">สมุดเมนูร้าน (ไม่กางโพย)</div>
+              <div class="modal-sub" id="book-sub">จำคำชมคำด่าของลูกค้าเพื่อลุ้น 5 ดาวแท้</div>
+            </div>
+            <button type="button" class="drawer-close" id="btn-book-close">ปิด</button>
+          </div>
+          <div class="book-tabs" id="book-tabs">
+            <button type="button" class="book-tab active" id="book-tab-recipes" data-book-tab="recipes">สมุดเมนู (0/20)</button>
+            <button type="button" class="book-tab" id="book-tab-customers" data-book-tab="customers">ลูกค้าในซอย (0/10)</button>
+          </div>
+          <div class="book-list" id="book-list"></div>
+          <div class="modal-foot">
+            <button type="button" class="hud-mini-btn" id="book-sound-btn">เสียง: เปิด</button>
+            <button type="button" class="hud-mini-btn" id="book-lang-btn">ภาษา: ไทย</button>
+            <button type="button" class="hud-mini-btn danger" id="book-restart-btn">เริ่มรอบใหม่ 14 วัน</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: SETTINGS & TRANSFER SAVE ==================== -->
+      <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true">
+        <div class="modal-sheet settings-sheet">
+          <div class="modal-head">
+            <div>
+              <div class="modal-title" id="settings-title">ตั้งค่า &amp; ย้ายเซฟข้ามเครื่อง</div>
+              <div class="modal-sub" id="settings-sub">สลับเสียง ภาษา หรือคัดลอกรหัสเซฟไปเล่นต่อเครื่องอื่น</div>
+            </div>
+            <button type="button" class="drawer-close" id="btn-settings-close">ปิด</button>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <button type="button" class="paper-btn btn-paper" id="set-sound-btn">เสียง: เปิด</button>
+              <button type="button" class="paper-btn btn-paper" id="set-lang-btn">ภาษา: ไทย</button>
+            </div>
+            <div class="settings-box">
+              <div class="settings-box-title" id="set-transfer-title">ย้ายเซฟข้ามเครื่อง</div>
+              <div class="settings-hint" id="set-transfer-hint">เกมเซฟอัตโนมัติในเครื่องนี้ หากย้ายเบราว์เซอร์ให้คัดลอกรหัสเซฟด้านล่าง</div>
+              <textarea class="save-code-box" id="set-save-code" rows="3" placeholder="วางรหัสเซฟที่นี่..."></textarea>
+              <div class="settings-row">
+                <button type="button" class="paper-btn btn-paper" id="btn-copy-save">คัดลอกรหัสเซฟ</button>
+                <button type="button" class="paper-btn btn-gold" id="btn-import-save">นำเข้ารหัสเซฟ</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <button type="button" class="paper-btn btn-paper" id="btn-replay-tut">เปิดบทสอนวันแรกอีกครั้ง</button>
+              <button type="button" class="paper-btn btn-primary" id="set-restart-btn">เริ่มรอบใหม่ 14 วัน</button>
+            </div>
+            <button type="button" class="paper-btn btn-coffee hidden" id="btn-settings-donate">
+              <svg class="ic" aria-hidden="true"><use href="#ui-coffee"/></svg>
+              <span id="settings-donate-label">เลี้ยงกาแฟผู้พัฒนา</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: RIDER SECRET DELIVERY ==================== -->
+      <div class="modal-backdrop hidden" id="modal-rider" role="dialog" aria-modal="true">
+        <div class="modal-sheet rider-phone-sheet">
+          <div class="rider-phone-notch" aria-hidden="true"></div>
+          <div class="modal-head">
+            <div>
+              <div class="modal-title" id="rider-title">มือถือแอบสั่งของ</div>
+              <div class="modal-sub" id="rider-sub">เลือกของสด 1 ชิ้นส่งด่วนหลังร้าน</div>
+            </div>
+            <button type="button" class="drawer-close" id="btn-rider-close">ปิด</button>
+          </div>
+          <div class="rider-chat-bubble">
+            <svg class="rider-chat-av" viewBox="0 0 64 64" aria-hidden="true"><use href="#rider-avatar"/></svg>
+            <div class="rider-chat-text" id="rider-chat-hello"></div>
+          </div>
+          <div class="rider-grid" id="rider-grid"></div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: DEV COFFEE / PROMPTPAY QR ==================== -->
+      <div class="modal-backdrop modal-donate-backdrop hidden" id="modal-donate" role="dialog" aria-modal="true">
+        <div class="modal-sheet donate-sheet">
+          <div class="modal-head">
+            <div class="donate-head-title">
+              <svg class="ic donate-head-ic" aria-hidden="true"><use href="#ui-coffee"/></svg>
+              <div>
+                <div class="modal-title" id="donate-title">ค่ากาแฟผู้พัฒนา</div>
+                <div class="modal-sub" id="donate-sub">ไม่มีของแถมในเกม · ดาวร้านไม่เพิ่ม แต่คนทำยิ้มกว้าง</div>
+              </div>
+            </div>
+            <button type="button" class="drawer-close" id="btn-donate-close">ปิด</button>
+          </div>
+          <div class="donate-qr-frame">
+            <img class="donate-qr" id="donate-qr-img" src="" alt="คิวอาร์พร้อมเพย์ ค่ากาแฟผู้พัฒนา" width="220" height="220">
+          </div>
+          <p class="donate-hint" id="donate-hint"></p>
+          <button type="button" class="paper-btn btn-primary" id="btn-donate-done">ปิด</button>
+        </div>
+      </div>
+
+      <!-- Spotlight dimming layer (only highlights active step, pointer-events: none) -->
+      <div class="spotlight-veil hidden" id="spotlight-veil" aria-hidden="true"></div>
+
+      <!-- Floating Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

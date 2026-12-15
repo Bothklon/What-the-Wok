@@ -850,7 +850,7 @@
           <div class="hud-row">
             <span class="hud-money" id="hud-money">฿420</span>
             <span class="hud-star">★ 4.2</span>
-            <span style="font-size:10px;color:var(--ink-soft)">คิว 2/5</span>
+            <span style="font-size:10px;color:var(--ink-soft)">คิว 2/4</span>
           </div>
           <div class="hud-sub">ครัววุ่นวายของไอเฮียต้อม</div>
         </div>
@@ -868,7 +868,7 @@
       </div>
 
       <div class="fridge-header">
-        <span>ตู้เย็นร้าน (9/9 ช่อง)</span>
+        <span id="fridge-cap-text">ตู้เย็นร้าน (9/9 ช่อง)</span>
         <div class="legend-dots">
           <span class="dot-tag"><i class="dot" style="background:var(--fresh)"></i>สด</span>
           <span class="dot-tag"><i class="dot" style="background:var(--warn)"></i>ป้ายเหลือง</span>
@@ -917,7 +917,7 @@
             <div class="stove-visual" id="stove-svg"></div>
             <div class="stove-right">
               <div class="wok-label">
-                <span id="wok-mode-text">โหมด: ผัดกระทะเหล็ก</span>
+                <span id="wok-mode-text">ผัดกระทะเหล็ก</span>
                 <span id="wok-count">3/4 ชิ้น</span>
               </div>
               <div class="wok-slots" id="wok-slots"></div>
@@ -929,7 +929,7 @@
             <button class="m-btn active" id="m-stirfry" onclick="setMethod('stirfry')">ผัด</button>
             <button class="m-btn" id="m-boil" onclick="setMethod('boil')">ต้ม</button>
             <button class="m-btn" id="m-fry" onclick="setMethod('fry')">ทอด</button>
-            <button class="m-btn fridge-open" onclick="toggleDrawer(true)">เปิดตู้เย็น (9)</button>
+            <button class="m-btn fridge-open" id="fridge-open-btn" onclick="toggleDrawer(true)">เปิดตู้เย็น (9)</button>
           </div>
 
           <div class="season-row" id="season-row"></div>
@@ -975,7 +975,7 @@
       </div>
 
       <div class="rec-btns">
-        <button class="paper-btn" style="background:var(--paper);font-size:12px" onclick="showToast('แคปการ์ดใบเสร็จ 9:16 พร้อมแชร์โซเชียลแล้ว!')">แคปแชร์ 9:16</button>
+        <button class="paper-btn" style="background:var(--paper);font-size:12px" onclick="showToast('จัดรูปใบเสร็จพร้อมแชร์แล้ว!')">เซฟรูปใบเสร็จ</button>
         <button class="paper-btn btn-primary" style="font-size:12px" onclick="setScreen('stove')">ลองปรุงจานใหม่</button>
       </div>
     </div>
@@ -1062,7 +1062,7 @@ function setMethod(m) {
   ['stirfry', 'boil', 'fry'].forEach(k => {
     document.getElementById('m-' + k).classList.toggle('active', k === m);
   });
-  const names = { stirfry: 'โหมด: ผัดกระทะเหล็ก', boil: 'โหมด: ต้มหม้อซุป', fry: 'โหมด: ทอดน้ำมันท่วม' };
+  const names = { stirfry: 'ผัดกระทะเหล็ก', boil: 'ต้มหม้อซุป', fry: 'ทอดน้ำมันท่วม' };
   document.getElementById('wok-mode-text').textContent = names[m];
   renderStoveSVG();
 }
@@ -1159,43 +1159,46 @@ function renderPuppetSVG(who, mood) {
     : `<path d="M68 82 Q75 85 82 82" fill="none" stroke="#231A14" stroke-width="2.4" stroke-linecap="round"/>`;
 
   if (!isOracle) {
-    // ป้าต้อย (กระดาษตัดขอบขาว)
+    // ป้าต้อย แม่ค้าส้มตำ (หน้าตาเดิมจาก หอนี้มีเรื่อง: ผมมวยกิ๊บแดง เสื้อเขียว ผ้ากันเปื้อนครีมกระเป๋าทอง ไม่ใส่แว่น)
     return `
       <svg viewBox="0 0 150 185" width="100%" height="100%">
         <g stroke="#FFFDF7" stroke-width="6" stroke-linejoin="round">
-          <circle cx="75" cy="24" r="16" fill="#3B312B"/>
+          <circle cx="75" cy="24" r="16" fill="#33251F"/>
           <circle cx="75" cy="70" r="34" fill="${skin}"/>
-          <path d="M26 185 L36 112 L114 112 L124 185 Z" fill="#4A7E78"/>
+          <path d="M26 185 L36 112 L114 112 L124 185 Z" fill="#4F8064"/>
         </g>
-        <circle cx="75" cy="24" r="16" fill="#3B312B" stroke="#231A14" stroke-width="2.5"/>
-        <path d="M26 185 L36 112 L114 112 L124 185 Z" fill="#4A7E78" stroke="#231A14" stroke-width="2.5"/>
-        <path d="M46 114 L104 114 L110 185 L40 185 Z" fill="#D96B52" stroke="#231A14" stroke-width="2.2"/>
-        <circle cx="62" cy="144" r="6" fill="#F6EFE0"/><circle cx="88" cy="158" r="5" fill="#F6EFE0"/>
+        <circle cx="75" cy="24" r="16" fill="#33251F" stroke="#231A14" stroke-width="2.5"/>
+        <circle cx="91" cy="21" r="5" fill="#B8423A" stroke="#231A14" stroke-width="1.8"/>
+        <path d="M26 185 L36 112 L114 112 L124 185 Z" fill="#4F8064" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M46 114 L104 114 L112 185 L38 185 Z" fill="#F4ECD8" stroke="#231A14" stroke-width="2.2"/>
+        <rect x="57" y="144" width="36" height="24" rx="3" fill="#E2B04A" stroke="#231A14" stroke-width="1.8"/>
         <circle cx="75" cy="70" r="33" fill="${skin}" stroke="#231A14" stroke-width="2.5"/>
-        <path d="M42 64 Q48 34 75 36 Q102 34 108 64 Q94 50 75 50 Q56 50 42 64 Z" fill="#3B312B"/>
-        <rect x="52" y="61" width="20" height="14" rx="4" fill="none" stroke="#87211A" stroke-width="2.2"/>
-        <rect x="78" y="61" width="20" height="14" rx="4" fill="none" stroke="#87211A" stroke-width="2.2"/>
-        <line x1="72" y1="68" x2="78" y2="68" stroke="#87211A" stroke-width="2.2"/>
+        <path d="M42 64 Q48 34 75 36 Q102 34 108 64 Q94 50 75 50 Q56 50 42 64 Z" fill="#33251F"/>
+        <circle cx="54" cy="78" r="5" fill="#D88668" opacity="0.55"/>
+        <circle cx="96" cy="78" r="5" fill="#D88668" opacity="0.55"/>
         ${eyes}${mouth}
       </svg>`;
   } else {
-    // อาจารย์หมอดู Cameo จาก Paper Oracle (ฆราวาสสายมู ถือไพ่/พัด ไม่ใช่พระ!)
+    // อาจารย์หมอดู (หน้าตาเดิมจาก Paper Oracle: ผมมวยดำรัดแถบทอง ชุดคลุมแดงเลือดหมูคอวีขอบทอง กระดุมจีน 2 เม็ด ไม่มีแว่น ไม่มีหนวด)
     return `
       <svg viewBox="0 0 150 185" width="100%" height="100%">
         <g stroke="#FFFDF7" stroke-width="6" stroke-linejoin="round">
-          <circle cx="75" cy="68" r="34" fill="${skin}"/>
-          <path d="M24 185 L34 110 L116 110 L126 185 Z" fill="#8B2626"/>
+          <circle cx="75" cy="24" r="15" fill="#2A1E1B"/>
+          <circle cx="75" cy="70" r="34" fill="${skin}"/>
+          <path d="M24 185 L34 112 L116 112 L126 185 Z" fill="#8B2626"/>
         </g>
-        <path d="M24 185 L34 110 L116 110 L126 185 Z" fill="#8B2626" stroke="#231A14" stroke-width="2.5"/>
-        <path d="M58 110 L75 138 L92 110" fill="#F4ECD8" stroke="#C99A3B" stroke-width="3"/>
-        <circle cx="75" cy="68" r="33" fill="${skin}" stroke="#231A14" stroke-width="2.5"/>
-        <path d="M42 62 Q46 32 75 34 Q104 32 108 62 Q92 48 75 49 Q58 48 42 62 Z" fill="#231A14"/>
-        <circle cx="62" cy="68" r="9" fill="rgba(201,154,59,0.28)" stroke="#C99A3B" stroke-width="2.2"/>
-        <circle cx="88" cy="68" r="9" fill="rgba(201,154,59,0.28)" stroke="#C99A3B" stroke-width="2.2"/>
-        <line x1="71" y1="68" x2="79" y2="68" stroke="#C99A3B" stroke-width="2.2"/>
-        ${eyes}
-        <path d="M62 77 Q75 72 88 77" fill="none" stroke="#231A14" stroke-width="2.5"/>
-        ${mouth}
+        <circle cx="75" cy="24" r="15" fill="#2A1E1B" stroke="#231A14" stroke-width="2.2"/>
+        <rect x="55" y="22" width="40" height="4.5" rx="2.2" fill="#C99A3B" stroke="#231A14" stroke-width="1.5"/>
+        <circle cx="96" cy="24.2" r="4.5" fill="#8B2626" stroke="#231A14" stroke-width="1.5"/>
+        <path d="M24 185 L34 112 L116 112 L126 185 Z" fill="#8B2626" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M56 112 L75 140 L94 112" fill="none" stroke="#C99A3B" stroke-width="4.5" stroke-linejoin="round"/>
+        <rect x="72" y="150" width="14" height="3.5" rx="1.7" fill="#E0BE6A"/>
+        <rect x="72" y="164" width="14" height="3.5" rx="1.7" fill="#E0BE6A"/>
+        <circle cx="75" cy="70" r="33" fill="${skin}" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M42 64 Q46 34 75 36 Q104 34 108 64 Q92 50 75 51 Q58 50 42 64 Z" fill="#2A1E1B"/>
+        <ellipse cx="55" cy="78" rx="6" ry="3.2" fill="#C97A6D" opacity="0.35"/>
+        <ellipse cx="95" cy="78" rx="6" ry="3.2" fill="#C97A6D" opacity="0.35"/>
+        ${eyes}${mouth}
         <!-- Cut-paper oracle card held in hand -->
         <g transform="translate(14,122) rotate(-14)">
           <rect width="26" height="38" rx="2" fill="#6E1F1F" stroke="#F4ECD8" stroke-width="2"/>
@@ -1208,13 +1211,13 @@ function renderPuppetSVG(who, mood) {
 function renderCustomer() {
   const isOracle = state.customer === 'oracle';
   document.getElementById('cust-name').textContent = isOracle
-    ? 'อาจารย์หมอดู · แขกรับเชิญ (Cameo)'
+    ? 'อาจารย์หมอดู · ตำหนักแก้กรรม'
     : 'ป้าต้อย · ลูกค้าลิ้นทอง';
   document.getElementById('cust-order').textContent = isOracle
     ? '"วันนี้อาจารย์ขอผัดสีมงคลจานนึง ห้ามใส่ของสีม่วงอัปมงคลนะเชฟ!"'
     : '"เอากะเพรากุ้ง 1 จานนะเชฟ เอาสดๆ อย่ามั่วใบล่ะ!"';
   document.getElementById('cust-traits').innerHTML = isOracle
-    ? `<span class="trait-pill cameo">แขกรับเชิญ Paper Oracle</span><span class="trait-pill">ห้ามของสีม่วงบูด</span>`
+    ? `<span class="trait-pill cameo">จากซอยข้างตำหนัก</span><span class="trait-pill">ห้ามของสีม่วงบูด</span>`
     : `<span class="trait-pill">จมูกไว (ห้ามของเหลือง)</span><span class="trait-pill">แยกกะเพรา/โหระพาออก</span>`;
   document.getElementById('puppet-stage').innerHTML = renderPuppetSVG(state.customer, 'normal');
 }
@@ -1302,8 +1305,9 @@ function evaluateDish() {
       hia: `ไอเฮียต้อม: "เห็นไหม ทุเรียนลด 70% ที่เฮียซื้อมา หอมทะลุซอย!"` };
   }
   if (state.method !== 'stirfry') {
+    const orderText = state.customer === 'oracle' ? 'สั่งเมนูผัดสีมงคล' : 'สั่งผัดกะเพรา';
     return { stars: 2, mood: 'angry', name: autoName + 'ผิดวิธี', aura: 'bad',
-      review: `"สั่งผัดกะเพราแต่เชฟดันเอาไป<b>${methodLabel}</b>! อร่อยแบบงงๆ แต่ผิดโจทย์นะ (ใบ้: ต้องกด<b>ผัด</b>)"`,
+      review: `"${orderText}แต่เชฟดันเอาไป<b>${methodLabel}</b>! อร่อยแบบงงๆ แต่ผิดโจทย์นะ (ใบ้: ต้องกด<b>ผัด</b>)"`,
       hia: `ไอเฮียต้อม: "เชฟจำปุ่มเตาสลับอีกแล้วเหรอ!"` };
   }
   if (has('horapha') && !has('basil')) {
@@ -1373,7 +1377,14 @@ function serveDish() {
   setScreen('receipt');
 }
 
+function updateFridgeCounts() {
+  const avail = state.squidTrashed ? 8 : 9;
+  document.getElementById('fridge-cap-text').textContent = `ตู้เย็นร้าน (${avail}/9 ช่อง)`;
+  document.getElementById('fridge-open-btn').textContent = `เปิดตู้เย็น (${avail})`;
+}
+
 function renderAll() {
+  updateFridgeCounts();
   renderMorningGrid();
   renderCustomer();
   renderStoveSVG();
