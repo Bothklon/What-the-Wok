@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup UX/UI · ครัววุ่นวายของไอเฮียต้อม (What the Wok, Hia Tom!)</title>
+<style>
+  :root {
+    --wood: #2E2017;
+    --wood-2: #463123;
+    --paper: #F6EFE0;
+    --paper-2: #EADEC5;
+    --paper-edge: #C6B28B;
+    --tile: #F3EAD7;
+    --tile-line: #DFD1B4;
+    --ink: #231A14;
+    --ink-soft: #5E4D3E;
+    --red: #B8332A;
+    --red-dark: #87211A;
+    --orange: #D96B27;
+    --orange-dark: #A54B14;
+    --fresh: #357A4F;
+    --fresh-bg: #E3F0E6;
+    --warn: #C98A14;
+    --warn-bg: #FDF2D0;
+    --spoil: #6F3C7C;
+    --spoil-bg: #EFE2F2;
+    --tape: rgba(238, 224, 178, 0.85);
+    --torn: polygon(0% 1.4%, 5% 0%, 11% 1.2%, 18% 0.2%, 25% 1.5%, 33% 0.3%, 41% 1.3%, 49% 0%, 57% 1.4%, 65% 0.2%, 73% 1.3%, 81% 0.1%, 89% 1.4%, 95% 0.2%, 100% 1.2%,
+      99.4% 25%, 100% 50%, 99.4% 75%,
+      100% 98.8%, 94% 100%, 87% 98.7%, 79% 99.9%, 71% 98.6%, 63% 99.8%, 55% 98.7%, 47% 100%, 39% 98.6%, 31% 99.8%, 23% 98.7%, 15% 99.9%, 7% 98.6%, 0% 99.7%,
+      0.6% 75%, 0% 50%, 0.6% 25%);
+    --torn-bot: polygon(0% 0%, 100% 0%, 100% 96%, 95% 100%, 90% 96.5%, 85% 100%, 80% 96%, 75% 100%, 70% 96.5%, 65% 100%, 60% 96%, 55% 100%, 50% 96.5%, 45% 100%, 40% 96%, 35% 100%, 30% 96.5%, 25% 100%, 20% 96%, 15% 100%, 10% 96.5%, 5% 100%, 0% 96%);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: 'Mitr', 'Itim', 'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', sans-serif;
+    line-height: 1.35;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 6px 4px 10px;
+    user-select: none;
+  }
+
+  /* Top mockup switcher (physical paper tabs) */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .tab-btn {
+    border: 2px solid var(--wood-2);
+    border-radius: 6px;
+    background: var(--paper-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 4px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood-2);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .tab-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-2); }
+  .tab-btn.active {
+    background: var(--red);
+    color: #FFF9EE;
+    border-color: var(--red-dark);
+    box-shadow: 0 3px 0 var(--red-dark);
+  }
+
+  /* 9:16 Tabletop Paper Theater Frame */
+  .phone {
+    position: relative;
+    width: 100%;
+    max-width: 368px;
+    height: 640px;
+    margin: 0 auto;
+    background: var(--tile);
+    border: 6px solid var(--wood-2);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Subtle matte paper grain texture overlay */
+  .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.24;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+
+  /* Pinned Washi Paper HUD (Paper Oracle signature) */
+  .hud {
+    position: relative;
+    z-index: 10;
+    background: var(--wood-2);
+    padding: 6px 8px 7px;
+    flex-shrink: 0;
+  }
+  .hud-card {
+    position: relative;
+    background: var(--paper);
+    clip-path: var(--torn);
+    padding: 6px 12px 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    transform: rotate(-0.4deg);
+  }
+  .pin {
+    position: absolute;
+    top: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 1px solid var(--red-dark);
+  }
+  .pin.l { left: 5px; }
+  .pin.r { right: 5px; }
+  .hud-day {
+    text-align: center;
+    line-height: 1;
+    padding-right: 8px;
+    border-right: 1.5px dashed var(--paper-edge);
+  }
+  .hud-day small { display: block; font-size: 9px; color: var(--ink-soft); }
+  .hud-day b { font-size: 18px; color: var(--red); }
+  .hud-mid { flex: 1; min-width: 0; }
+  .hud-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .hud-money { color: var(--ink); }
+  .hud-star { color: var(--warn); }
+  .hud-sub { font-size: 10px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud-mini-btn {
+    border: 1.5px solid var(--paper-edge);
+    background: var(--paper-2);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 7px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--paper-edge);
+  }
+  .hud-mini-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--paper-edge); }
+
+  /* Screen container */
+  .screen {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    flex-direction: column;
+  }
+  .screen.active { display: flex; }
+
+  /* ==================== SCREEN 1: MORNING FRIDGE ==================== */
+  .fridge-bg {
+    background: #DFE5DF;
+    padding: 8px 10px 10px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .hia-note {
+    position: relative;
+    background: #FCEBA6;
+    border: 1.5px solid #D1B65A;
+    padding: 8px 10px 8px 54px;
+    transform: rotate(-0.8deg);
+    box-shadow: 2px 3px 0 rgba(35,26,20,0.22);
+    min-height: 68px;
+  }
+  .tape {
+    position: absolute;
+    top: -6px;
+    left: 44%;
+    width: 44px;
+    height: 12px;
+    background: var(--tape);
+    border: 1px solid rgba(180,160,110,0.5);
+    transform: rotate(2deg);
+  }
+  .hia-avatar {
+    position: absolute;
+    left: 6px;
+    top: 8px;
+    width: 42px;
+    height: 50px;
+    background: var(--paper);
+    border: 2px solid var(--wood-2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .hia-note-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red-dark);
+    margin-bottom: 2px;
+  }
+  .hia-note-text {
+    font-size: 11px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .fridge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--wood-2);
+  }
+  .legend-dots { display: flex; gap: 6px; font-size: 10px; }
+  .dot-tag { display: inline-flex; align-items: center; gap: 3px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .fridge-shelf {
+    background: #F6F8F5;
+    border: 3px solid #8DA09A;
+    border-radius: 8px;
+    padding: 7px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex: 1;
+    align-content: start;
+  }
+
+  .ing-card {
+    position: relative;
+    background: var(--paper);
+    border: 2px solid var(--fresh);
+    border-radius: 6px;
+    padding: 5px 3px 4px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(35,26,20,0.2);
+    transition: transform 0.08s;
+  }
+  .ing-card:active { transform: translateY(2px); }
+  .ing-card.fresh { border-color: var(--fresh); background: var(--fresh-bg); }
+  .ing-card.warn { border-color: var(--warn); background: var(--warn-bg); }
+  .ing-card.spoil { border-color: var(--spoil); background: var(--spoil-bg); }
+  .ing-card.weird { border-color: #C85B23; background: #FBE9DC; }
+  .ing-card.selected { box-shadow: 0 0 0 2px var(--red), 0 3px 0 rgba(35,26,20,0.25); }
+  .ing-card.trashed { opacity: 0.32; filter: grayscale(1); border-style: dashed; }
+
+  .ing-svg {
+    width: 44px;
+    height: 40px;
+    margin: 0 auto 2px;
+    display: block;
+    filter: drop-shadow(0 2px 1px rgba(35,26,20,0.25));
+  }
+  .ing-name { font-size: 11px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+  .ing-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+    line-height: 1.2;
+  }
+  .badge-fresh { background: var(--fresh); color: #FFF; }
+  .badge-warn { background: #F7D147; color: var(--red-dark); transform: rotate(5deg); }
+  .badge-spoil { background: var(--spoil); color: #FFF; }
+  .badge-weird { background: var(--orange); color: #FFF; transform: rotate(-4deg); }
+
+  .fridge-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.55fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .paper-btn {
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .paper-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+  .btn-primary { background: var(--red); color: #FFF9EE; border-color: var(--red-dark); box-shadow: 0 4px 0 var(--red-dark); }
+  .btn-primary:active { box-shadow: 0 2px 0 var(--red-dark); }
+  .btn-trash { background: var(--paper-2); color: var(--spoil); font-size: 11.5px; border-color: var(--spoil); box-shadow: 0 4px 0 var(--spoil); }
+  .btn-trash:active { box-shadow: 0 2px 0 var(--spoil); }
+
+  .toast {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 62px;
+    background: var(--wood);
+    color: #FFF7E4;
+    font-size: 11.5px;
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 2px solid #E8B238;
+    z-index: 40;
+    display: none;
+  }
+  .toast.show { display: block; }
+
+  /* ==================== SCREEN 2: KITCHEN STAGE ==================== */
+  .stage-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Back + Mid Layer: Tiled Wall + Sign + Customer Puppet */
+  .theater-top {
+    position: relative;
+    height: 242px;
+    flex-shrink: 0;
+    background-color: var(--tile);
+    background-image:
+      linear-gradient(to right, var(--tile-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--tile-line) 1px, transparent 1px);
+    background-size: 26px 26px;
+    border-bottom: 6px solid #7C878C;
+    overflow: hidden;
+  }
+
+  /* Shop Sign with taped "วุ่นวาย" and "ไอ" */
+  .shop-sign {
+    position: absolute;
+    top: 7px;
+    left: 10px;
+    background: #EFE4CA;
+    border: 2px solid var(--red-dark);
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red-dark);
+    box-shadow: 2px 2px 0 rgba(35,26,20,0.22);
+    z-index: 3;
+  }
+  .patch {
+    display: inline-block;
+    background: #FCEBA6;
+    color: var(--ink);
+    border: 1px dashed #B5953A;
+    padding: 0 3px;
+    margin: 0 1px;
+    transform: rotate(-4deg);
+    font-size: 10.5px;
+  }
+  .patch.p2 { transform: rotate(3deg); color: var(--red); }
+
+  .cust-switch {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    z-index: 6;
+    border: 1.5px solid var(--wood-2);
+    background: var(--paper);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--wood-2);
+  }
+  .cust-switch:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--wood-2); }
+
+  /* Speech Bubble (1-2 short lines) */
+  .bubble {
+    position: absolute;
+    top: 38px;
+    left: 10px;
+    width: 194px;
+    background: var(--paper);
+    clip-path: var(--torn);
+    padding: 8px 10px;
+    z-index: 5;
+    filter: drop-shadow(0 3px 2px rgba(35,26,20,0.28));
+  }
+  .bubble-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 2px;
+  }
+  .bubble-text {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.28;
+  }
+  .traits {
+    position: absolute;
+    top: 118px;
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 5;
+  }
+  .trait-pill {
+    display: inline-block;
+    background: #FFF6DC;
+    border: 1.5px solid var(--wood-2);
+    border-radius: 3px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--wood);
+    box-shadow: 1px 2px 0 rgba(35,26,20,0.2);
+    width: fit-content;
+  }
+  .trait-pill.cameo { background: #F5DFDF; border-color: var(--red-dark); color: var(--red-dark); }
+
+  /* Customer Cut-Paper Puppet */
+  .puppet-box {
+    position: absolute;
+    right: 6px;
+    bottom: -4px;
+    width: 152px;
+    height: 186px;
+    z-index: 4;
+    filter: drop-shadow(0 4px 3px rgba(35,26,20,0.38));
+    animation: sway 3.4s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+  @keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+
+  /* Front Layer: Stainless Counter + Single Central Stove + Controls */
+  .counter {
+    flex: 1;
+    background: #CFD6D8;
+    padding: 6px 9px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    min-height: 0;
+  }
+
+  .stove-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #BFC8CA;
+    border: 2px solid #7C878C;
+    border-radius: 8px;
+    padding: 5px 8px;
+    height: 124px;
+  }
+  .stove-visual {
+    width: 146px;
+    height: 112px;
+    flex-shrink: 0;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .stove-right {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 100%;
+    justify-content: space-between;
+  }
+  .wok-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--wood);
+    display: flex;
+    justify-content: space-between;
+  }
+  .wok-slots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+  .wok-chip {
+    background: var(--paper);
+    border: 1.5px solid var(--wood-2);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 4px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .wok-chip.empty { background: rgba(246,239,224,0.45); border-style: dashed; color: var(--ink-soft); cursor: default; }
+  .wok-chip.warn { background: var(--warn-bg); border-color: var(--warn); }
+  .wok-chip.spoil { background: var(--spoil-bg); border-color: var(--spoil); color: var(--spoil); }
+
+  /* Method 3 Buttons + Fridge Drawer Button */
+  .method-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.25fr;
+    gap: 5px;
+  }
+  .m-btn {
+    border: 2px solid var(--wood-2);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 2px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood-2);
+    transition: transform 0.08s;
+  }
+  .m-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-2); }
+  .m-btn.active { background: var(--orange); color: #FFF; border-color: var(--orange-dark); box-shadow: 0 3px 0 var(--orange-dark); }
+  .m-btn.fridge-open { background: #E3F0E6; border-color: var(--fresh); color: #1F5433; box-shadow: 0 3px 0 var(--fresh); }
+
+  /* 6 Seasonings Row (Outside fridge, never spoils) */
+  .season-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+  .s-btn {
+    border: 1.5px solid var(--wood-2);
+    border-radius: 5px;
+    background: var(--paper);
+    padding: 3px 1px 2px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--wood-2);
+    font: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .s-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--wood-2); }
+  .s-btn.on { background: #FCEBA6; border-color: var(--red); box-shadow: 0 2px 0 var(--red); color: var(--red-dark); }
+  .s-btn svg { width: 22px; height: 22px; display: block; margin: 0 auto 1px; }
+
+  .serve-btn {
+    width: 100%;
+    padding: 9px;
+    font-size: 14px;
+  }
+
+  /* Overlay Sheet: Fridge Drawer (Paper Oracle overlay sheet pattern!) */
+  .drawer {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    height: 316px;
+    background: var(--paper);
+    border: 3px solid var(--wood-2);
+    border-radius: 10px;
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    padding: 8px;
+    box-shadow: 0 -4px 0 rgba(35,26,20,0.22);
+  }
+  .drawer.open { display: flex; }
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wood);
+  }
+  .drawer-close {
+    border: 1.5px solid var(--red-dark);
+    background: var(--red);
+    color: #FFF;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    overflow-y: auto;
+    flex: 1;
+    padding: 2px;
+  }
+
+  /* ==================== SCREEN 3: RECEIPT SHARE CARD ==================== */
+  .receipt-bg {
+    background: var(--wood);
+    padding: 10px 14px 12px;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .receipt-paper {
+    background: var(--paper);
+    clip-path: var(--torn-bot);
+    padding: 12px 14px 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .rec-top {
+    text-align: center;
+    border-bottom: 1.5px dashed var(--paper-edge);
+    padding-bottom: 6px;
+  }
+  .rec-brand { font-size: 13px; font-weight: 700; color: var(--red-dark); }
+  .rec-meta { font-size: 10px; color: var(--ink-soft); }
+
+  .rec-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
+    background: var(--paper-2);
+    border: 1.5px dashed var(--paper-edge);
+    border-radius: 6px;
+    padding: 8px 6px;
+  }
+  .stamp {
+    position: absolute;
+    top: -8px;
+    right: -4px;
+    border: 2.5px solid var(--red);
+    color: var(--red);
+    background: rgba(246, 239, 224, 0.92);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    transform: rotate(7deg);
+    z-index: 4;
+  }
+  .stamp.gold { border-color: var(--fresh); color: var(--fresh); }
+
+  .dish-title {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 2px 0 4px;
+  }
+  .review-box {
+    background: #FFFDF7;
+    border-left: 4px solid var(--red);
+    padding: 7px 9px;
+    font-size: 11.5px;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .review-box.good { border-left-color: var(--fresh); }
+  .review-box b { color: var(--red-dark); }
+  .review-box.good b { color: var(--fresh); }
+
+  .hia-comment {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1.5px dashed var(--paper-edge);
+    font-size: 11px;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .hashtag {
+    font-weight: 700;
+    color: var(--red-dark);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .rec-btns {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 8px;
+  }
+
+  /* UX Note strip below phone */
+  .ux-notes {
+    margin-top: 8px;
+    background: var(--paper);
+    border: 2px solid var(--wood-2);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11px;
+    color: var(--ink);
+  }
+  .ux-notes b { color: var(--red-dark); }
+</style>
+</head>
+<body>
+<!-- Shared Inline SVG Paper-Cut Symbols (Zero raw emojis!) -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <!-- 9 Fridge Ingredients (1 sprite each, matte paper-cut with white outline look) -->
+    <symbol id="i-pork" viewBox="0 0 60 52">
+      <rect x="6" y="14" width="48" height="28" rx="6" fill="#F6EFE0" stroke="#231A14" stroke-width="2.5"/>
+      <path d="M12 24 Q20 16 30 22 Q40 16 48 25 Q50 36 30 37 Q10 36 12 24 Z" fill="#D97B73"/>
+      <circle cx="20" cy="26" r="3" fill="#B84F4A"/><circle cx="31" cy="28" r="3.5" fill="#B84F4A"/><circle cx="41" cy="26" r="2.8" fill="#B84F4A"/>
+      <circle cx="25" cy="32" r="2.2" fill="#F2B8B3"/><circle cx="37" cy="32" r="2.2" fill="#F2B8B3"/>
+    </symbol>
+    <symbol id="i-basil" viewBox="0 0 60 52">
+      <path d="M30 44 L30 26" stroke="#2B5B3B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M30 28 L14 20 L18 14 L24 16 L30 8 L36 16 L42 14 L46 20 L30 28 Z" fill="#357A4F" stroke="#231A14" stroke-width="2"/>
+      <path d="M30 34 L12 34 L16 26 L30 30 L44 26 L48 34 Z" fill="#469161" stroke="#231A14" stroke-width="2"/>
+      <path d="M30 12 L30 27" stroke="#A6D4B3" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-horapha" viewBox="0 0 60 52">
+      <path d="M30 45 L30 24" stroke="#6E3B6E" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="20" cy="24" rx="11" ry="7" transform="rotate(-22 20 24)" fill="#4D915E" stroke="#231A14" stroke-width="2"/>
+      <ellipse cx="40" cy="24" rx="11" ry="7" transform="rotate(22 40 24)" fill="#4D915E" stroke="#231A14" stroke-width="2"/>
+      <ellipse cx="30" cy="14" rx="8" ry="10" fill="#5CA46D" stroke="#231A14" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-shrimp" viewBox="0 0 60 52">
+      <path d="M44 16 C28 8 12 16 14 30 C16 40 28 44 38 38 C32 34 26 32 28 24 C30 18 38 20 44 16 Z" fill="#E67A45" stroke="#231A14" stroke-width="2.2"/>
+      <path d="M38 38 L48 43 L44 33 Z" fill="#C84B28" stroke="#231A14" stroke-width="1.8"/>
+      <path d="M22 18 L24 27 M17 26 L25 30 M22 36 L29 33" stroke="#F7D1A8" stroke-width="2"/>
+      <circle cx="38" cy="17" r="2" fill="#231A14"/>
+    </symbol>
+    <symbol id="i-egg" viewBox="0 0 60 52">
+      <ellipse cx="22" cy="29" rx="12" ry="15" transform="rotate(-12 22 29)" fill="#E3B382" stroke="#231A14" stroke-width="2.2"/>
+      <ellipse cx="39" cy="27" rx="12" ry="15" transform="rotate(14 39 27)" fill="#D6A16E" stroke="#231A14" stroke-width="2.2"/>
+      <ellipse cx="19" cy="23" rx="3" ry="5" transform="rotate(-12 19 23)" fill="#F6DEC2"/>
+    </symbol>
+    <symbol id="i-chili" viewBox="0 0 60 52">
+      <path d="M12 36 Q24 38 32 16 Q26 14 22 24 Q18 32 12 36 Z" fill="#C92E26" stroke="#231A14" stroke-width="2"/>
+      <path d="M30 16 L34 11" stroke="#357A4F" stroke-width="3" stroke-linecap="round"/>
+      <path d="M32 38 C30 28 36 22 41 18 C46 22 52 28 50 38 C46 42 36 42 32 38 Z" fill="#F5EFE2" stroke="#231A14" stroke-width="2"/>
+      <path d="M41 18 L41 40 M36 24 Q38 32 37 39 M46 24 Q44 32 45 39" stroke="#C6B28B" stroke-width="1.4" fill="none"/>
+    </symbol>
+    <symbol id="i-muyor" viewBox="0 0 60 52">
+      <rect x="8" y="16" width="32" height="22" rx="4" fill="#467A4B" stroke="#231A14" stroke-width="2.2"/>
+      <ellipse cx="40" cy="27" rx="9" ry="11" fill="#F0DFCA" stroke="#231A14" stroke-width="2.2"/>
+      <circle cx="38" cy="24" r="1.4" fill="#5A4A3C"/><circle cx="42" cy="29" r="1.4" fill="#5A4A3C"/><circle cx="39" cy="32" r="1.2" fill="#5A4A3C"/>
+    </symbol>
+    <symbol id="i-durian" viewBox="0 0 60 52">
+      <path d="M10 34 L16 14 L24 19 L30 10 L36 19 L44 14 L50 34 L42 42 L18 42 Z" fill="#6F8C3D" stroke="#231A14" stroke-width="2.2"/>
+      <path d="M18 34 Q24 18 36 22 Q44 26 42 36 Q30 40 18 34 Z" fill="#F3C94B" stroke="#231A14" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-squid" viewBox="0 0 60 52">
+      <circle cx="24" cy="30" r="11" fill="#C9A8D4" stroke="#532B5E" stroke-width="2.4"/>
+      <circle cx="24" cy="30" r="5" fill="#EFE2F2" stroke="#532B5E" stroke-width="1.8"/>
+      <circle cx="40" cy="26" r="10" fill="#B990C6" stroke="#532B5E" stroke-width="2.4"/>
+      <circle cx="40" cy="26" r="4.5" fill="#EFE2F2" stroke="#532B5E" stroke-width="1.8"/>
+      <path d="M16 13 Q19 9 16 5 M30 11 Q33 7 30 3" stroke="#6F3C7C" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="46" cy="11" r="2.2" fill="#231A14"/>
+      <ellipse cx="44" cy="9" rx="2.5" ry="1.3" fill="#FFF" stroke="#231A14" stroke-width="0.8"/>
+    </symbol>
+
+    <!-- Seasoning bottles -->
+    <symbol id="s-bottle" viewBox="0 0 32 32">
+      <rect x="12" y="3" width="8" height="5" fill="#B8332A" stroke="#231A14" stroke-width="1.5"/>
+      <path d="M12 8 L9 14 L9 28 L23 28 L23 14 L20 8 Z" fill="currentColor" stroke="#231A14" stroke-width="1.8"/>
+      <rect x="11" y="16" width="10" height="7" fill="#F6EFE0"/>
+    </symbol>
+    <symbol id="s-lime" viewBox="0 0 32 32">
+      <path d="M5 18 A11 11 0 0 0 27 18 Z" fill="#5DA148" stroke="#231A14" stroke-width="1.8"/>
+      <path d="M8 18 A8 8 0 0 0 24 18 Z" fill="#D5E884"/>
+    </symbol>
+
+    <!-- Hia Tom mini avatar -->
+    <symbol id="hia-tom" viewBox="0 0 64 74">
+      <rect width="64" height="74" fill="#F6EFE0"/>
+      <path d="M10 74 L14 48 L50 48 L54 74 Z" fill="#FFFDF8" stroke="#231A14" stroke-width="2.5"/>
+      <path d="M40 48 L52 48 L50 74 L38 74 Z" fill="#C93B32" stroke="#231A14" stroke-width="2"/>
+      <path d="M22 50 Q32 58 42 50" fill="none" stroke="#E0B038" stroke-width="3"/>
+      <circle cx="32" cy="30" r="16" fill="#E8BA92" stroke="#231A14" stroke-width="2.5"/>
+      <path d="M16 26 Q22 10 38 12 Q48 14 48 26 Q40 20 26 20 Z" fill="#2B231E"/>
+      <circle cx="26" cy="29" r="2.2" fill="#231A14"/><circle cx="38" cy="29" r="2.2" fill="#231A14"/>
+      <path d="M24 37 Q32 43 40 36" fill="none" stroke="#231A14" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Coriander leaf FX -->
+    <symbol id="fx-coriander" viewBox="0 0 36 36">
+      <path d="M18 32 L18 18" stroke="#2B5B3B" stroke-width="2.2"/>
+      <path d="M18 20 C10 18 8 10 14 8 C16 12 18 4 22 8 C28 10 26 18 18 20 Z" fill="#4BA15C" stroke="#231A14" stroke-width="1.6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <!-- Screen Switcher -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-fridge" onclick="setScreen('fridge')">1. เปิดตู้เย็น</button>
+    <button class="tab-btn" id="tab-stove" onclick="setScreen('stove')">2. หน้าเตา</button>
+    <button class="tab-btn" id="tab-receipt" onclick="setScreen('receipt')">3. ใบเสร็จรีวิว</button>
+  </div>
+
+  <!-- 9:16 Paper Theater Phone Frame -->
+  <div class="phone">
+    <div class="grain"></div>
+
+    <!-- Shared Pinned Paper HUD -->
+    <div class="hud">
+      <div class="hud-card">
+        <span class="pin l"></span><span class="pin r"></span>
+        <div class="hud-day"><small>วันที่</small><b>3</b></div>
+        <div class="hud-mid">
+          <div class="hud-row">
+            <span class="hud-money" id="hud-money">฿420</span>
+            <span class="hud-star">★ 4.2</span>
+            <span style="font-size:10px;color:var(--ink-soft)">คิว 2/5</span>
+          </div>
+          <div class="hud-sub">ครัววุ่นวายของไอเฮียต้อม</div>
+        </div>
+        <button class="hud-mini-btn" onclick="showToast('สมุดสูตร: โชว์แค่ชื่อจานกับดาวสูงสุด ไม่เฉลยโพย!')">สมุดสูตร</button>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 1: MORNING FRIDGE ==================== -->
+    <div class="screen fridge-bg active" id="scr-fridge">
+      <div class="hia-note">
+        <div class="tape"></div>
+        <div class="hia-avatar"><svg width="42" height="50"><use href="#hia-tom"/></svg></div>
+        <div class="hia-note-title">โน้ตหน้าตู้เย็น · ไอเฮียต้อม</div>
+        <div class="hia-note-text">"หมูแพง! เฮียเหมาหมูยอ+กุ้งป้ายเหลืองกับทุเรียนลด 70% มาให้ รีบผัดขายให้หมด ห้ามทิ้งนะเชฟ!"</div>
+      </div>
+
+      <div class="fridge-header">
+        <span>ตู้เย็นร้าน (9/9 ช่อง)</span>
+        <div class="legend-dots">
+          <span class="dot-tag"><i class="dot" style="background:var(--fresh)"></i>สด</span>
+          <span class="dot-tag"><i class="dot" style="background:var(--warn)"></i>ป้ายเหลือง</span>
+          <span class="dot-tag"><i class="dot" style="background:var(--spoil)"></i>บูด</span>
+        </div>
+      </div>
+
+      <div class="fridge-shelf" id="morning-grid"></div>
+
+      <div class="fridge-actions">
+        <button class="paper-btn btn-trash" id="trash-btn" onclick="toggleTrashSquid()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/>
+          </svg>
+          <span id="trash-label">ทิ้งของบูด -฿20</span>
+        </button>
+        <button class="paper-btn btn-primary" onclick="setScreen('stove')">เปิดเตารับลูกค้า!</button>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: KITCHEN STAGE ==================== -->
+    <div class="screen" id="scr-stove">
+      <div class="stage-wrap">
+        <!-- Back & Mid Layers -->
+        <div class="theater-top">
+          <div class="shop-sign">ครัว<span class="patch">วุ่นวาย</span>ของ<span class="patch p2">ไอ</span>เฮียต้อม</div>
+          <button class="cust-switch" onclick="toggleCustomer()">สลับ: ป้าต้อย / อาจารย์</button>
+
+          <div class="bubble">
+            <div class="bubble-name" id="cust-name">ป้าต้อย · ลูกค้าลิ้นทอง</div>
+            <div class="bubble-text" id="cust-order">"เอากะเพรากุ้งไข่ดาว 1 จานนะเชฟ เอาสดๆ อย่ามั่วใบล่ะ!"</div>
+          </div>
+
+          <div class="traits" id="cust-traits">
+            <span class="trait-pill">จมูกไว (ห้ามของเหลือง)</span>
+            <span class="trait-pill">แยกกะเพรา/โหระพาออก</span>
+          </div>
+
+          <!-- Paper-Cut Customer Puppet -->
+          <div class="puppet-box" id="puppet-stage"></div>
+        </div>
+
+        <!-- Front Layer: Counter + 1 Central Stove + Controls -->
+        <div class="counter">
+          <div class="stove-area">
+            <div class="stove-visual" id="stove-svg"></div>
+            <div class="stove-right">
+              <div class="wok-label">
+                <span id="wok-mode-text">โหมด: ผัดกระทะเหล็ก</span>
+                <span id="wok-count">3/4 ชิ้น</span>
+              </div>
+              <div class="wok-slots" id="wok-slots"></div>
+              <div style="font-size:9.5px;color:var(--ink-soft)">แตะชื่อชิ้นเพื่อหยิบออก หรือเปิดตู้เย็นเพิ่มของ</div>
+            </div>
+          </div>
+
+          <div class="method-row">
+            <button class="m-btn active" id="m-stirfry" onclick="setMethod('stirfry')">ผัด</button>
+            <button class="m-btn" id="m-boil" onclick="setMethod('boil')">ต้ม</button>
+            <button class="m-btn" id="m-fry" onclick="setMethod('fry')">ทอด</button>
+            <button class="m-btn fridge-open" onclick="toggleDrawer(true)">เปิดตู้เย็น (9)</button>
+          </div>
+
+          <div class="season-row" id="season-row"></div>
+
+          <button class="paper-btn btn-primary serve-btn" onclick="serveDish()">ตักเสิร์ฟลูกค้าเลย!</button>
+
+          <!-- Fridge Overlay Sheet (Paper Oracle Sheet Pattern) -->
+          <div class="drawer" id="fridge-drawer">
+            <div class="drawer-head">
+              <span>หยิบวัตถุดิบจากตู้เย็น (แตะใส่/เอาออก สูงสุด 4 ชิ้น)</span>
+              <button class="drawer-close" onclick="toggleDrawer(false)">ปิด</button>
+            </div>
+            <div class="drawer-grid" id="drawer-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 3: RECEIPT REVIEW CARD ==================== -->
+    <div class="screen receipt-bg" id="scr-receipt">
+      <div class="receipt-paper">
+        <div class="rec-top">
+          <div class="rec-brand">ครัววุ่นวายของไอเฮียต้อม · What the Wok, Hia Tom!</div>
+          <div class="rec-meta">ใบเสร็จรีวิว วันที่ 3 · อร่อยไม่ซ้ำ จำสูตรไม่ได้</div>
+        </div>
+
+        <div class="rec-stage">
+          <div class="stamp" id="rec-stamp">★ 1 ดาว</div>
+          <div id="rec-dish-svg"></div>
+          <div id="rec-face-svg"></div>
+        </div>
+
+        <div class="dish-title" id="rec-dish-name">กะเพราทุเรียนทอดแห้ง</div>
+
+        <div class="review-box" id="rec-review">
+          "สั่งกะเพรากุ้งแต่เจอ<b>ทุเรียน</b>เต็มจาน แถมลืมใส่<b>ใบกะเพรา</b>อีก เอาไป 1 ดาว!"
+        </div>
+
+        <div class="hia-comment">
+          <span id="rec-hia">ไอเฮียต้อม: "เชฟ! เฮียอุตส่าห์ไปตลาดตีห้านะ!"</span>
+          <span class="hashtag">#ไอเฮียต้อม</span>
+        </div>
+      </div>
+
+      <div class="rec-btns">
+        <button class="paper-btn" style="background:var(--paper);font-size:12px" onclick="showToast('แคปการ์ดใบเสร็จ 9:16 พร้อมแชร์โซเชียลแล้ว!')">แคปแชร์ 9:16</button>
+        <button class="paper-btn btn-primary" style="font-size:12px" onclick="setScreen('stove')">ลองปรุงจานใหม่</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="ux-notes">
+    <b>ลองกดเล่นได้เลย:</b> สลับแท็บ 3 จอด้านบน · กด <b>ทิ้งของบูด</b> ดูค่าปรับ · หน้าเตากดสลับ <b>ผัด / ต้ม / ทอด</b>, เปิด <b>ตู้เย็น Overlay</b> เลือกของ 4 ชิ้น, แตะเครื่องปรุง, สลับ <b>ป้าต้อย / อาจารย์หมอดู Cameo</b> แล้วกด <b>ตักเสิร์ฟ</b> เพื่อดูใบเสร็จรีวิวสดๆ
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+  { id:'pork', name:'หมูสับ', state:'fresh', badge:'สด', bCls:'badge-fresh' },
+  { id:'basil', name:'กะเพรา', state:'fresh', badge:'สด', bCls:'badge-fresh' },
+  { id:'horapha', name:'โหระพา', state:'fresh', badge:'สด', bCls:'badge-fresh' },
+  { id:'shrimp', name:'กุ้ง', state:'warn', badge:'-50%', bCls:'badge-warn' },
+  { id:'egg', name:'ไข่ไก่', state:'fresh', badge:'สด', bCls:'badge-fresh' },
+  { id:'chili', name:'พริกกระเทียม', state:'fresh', badge:'สด', bCls:'badge-fresh' },
+  { id:'muyor', name:'หมูยอ', state:'warn', badge:'-50%', bCls:'badge-warn' },
+  { id:'durian', name:'ทุเรียน', state:'weird', badge:'ของป่วน', bCls:'badge-weird' },
+  { id:'squid', name:'ปลาหมึก', state:'spoil', badge:'บูด!', bCls:'badge-spoil' }
+];
+
+const SEASONINGS = [
+  { id:'fishsauce', name:'น้ำปลา', color:'#9A4A24', icon:'s-bottle' },
+  { id:'oyster', name:'ซอสหอย', color:'#4A2C22', icon:'s-bottle' },
+  { id:'sugar', name:'น้ำตาล', color:'#EFE7D6', icon:'s-bottle' },
+  { id:'chilipowder', name:'พริกป่น', color:'#B8332A', icon:'s-bottle' },
+  { id:'lime', name:'มะนาว', color:'#5DA148', icon:'s-lime' },
+  { id:'msg', name:'ผงนัว', color:'#D86B6B', icon:'s-bottle' }
+];
+
+const state = {
+  screen: 'fridge',
+  customer: 'patoy', // 'patoy' | 'oracle'
+  method: 'stirfry', // 'stirfry' | 'boil' | 'fry'
+  wok: ['shrimp', 'basil', 'chili'],
+  seasonings: { fishsauce: true, oyster: true, sugar: false, chilipowder: false, lime: false, msg: false },
+  squidTrashed: false,
+  money: 420
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function setScreen(name) {
+  state.screen = name;
+  ['fridge', 'stove', 'receipt'].forEach(s => {
+    document.getElementById('scr-' + s).classList.toggle('active', s === name);
+    document.getElementById('tab-' + s).classList.toggle('active', s === name);
+  });
+  if (name === 'stove') toggleDrawer(false);
+  if (name === 'receipt') renderReceipt();
+}
+
+function toggleTrashSquid() {
+  state.squidTrashed = !state.squidTrashed;
+  state.money = state.squidTrashed ? 400 : 420;
+  document.getElementById('hud-money').textContent = '฿' + state.money;
+  document.getElementById('trash-label').textContent = state.squidTrashed ? 'คืนปลาหมึกบูด' : 'ทิ้งของบูด -฿20';
+  if (state.squidTrashed) {
+    state.wok = state.wok.filter(id => id !== 'squid');
+    showToast('ไอเฮียต้อม: "ทิ้งปลาหมึกทำไม! ล้างน้ำยังผัดได้ หักเงิน ฿20!"');
+  } else {
+    showToast('หยิบปลาหมึกบูดกลับมาไว้ในตู้เย็นเหมือนเดิม');
+  }
+  renderAll();
+}
+
+function toggleCustomer() {
+  state.customer = state.customer === 'patoy' ? 'oracle' : 'patoy';
+  renderCustomer();
+}
+
+function setMethod(m) {
+  state.method = m;
+  ['stirfry', 'boil', 'fry'].forEach(k => {
+    document.getElementById('m-' + k).classList.toggle('active', k === m);
+  });
+  const names = { stirfry: 'โหมด: ผัดกระทะเหล็ก', boil: 'โหมด: ต้มหม้อซุป', fry: 'โหมด: ทอดน้ำมันท่วม' };
+  document.getElementById('wok-mode-text').textContent = names[m];
+  renderStoveSVG();
+}
+
+function toggleDrawer(open) {
+  document.getElementById('fridge-drawer').classList.toggle('open', open);
+  if (open) renderDrawer();
+}
+
+function toggleWokItem(id) {
+  if (id === 'squid' && state.squidTrashed) {
+    showToast('ทิ้งปลาหมึกบูดไปแล้ว!');
+    return;
+  }
+  const idx = state.wok.indexOf(id);
+  if (idx >= 0) {
+    state.wok.splice(idx, 1);
+  } else {
+    if (state.wok.length >= 4) {
+      showToast('กระทะเต็ม 4 ชิ้นแล้ว! แตะชิ้นเดิมเพื่อเอาออกก่อน');
+      return;
+    }
+    state.wok.push(id);
+  }
+  renderStoveSVG();
+  renderWokSlots();
+  renderDrawer();
+}
+
+function toggleSeasoning(id) {
+  state.seasonings[id] = !state.seasonings[id];
+  renderSeasonings();
+}
+
+function itemCardHTML(it, isDrawer) {
+  const isTrashed = it.id === 'squid' && state.squidTrashed;
+  const isSel = isDrawer && state.wok.includes(it.id);
+  const clickFn = isDrawer ? `toggleWokItem('${it.id}')` : `showToast('${it.name} (${it.badge}) · กดเปิดเตาเพื่อหยิบปรุง')`;
+  return `
+    <div class="ing-card ${it.state} ${isSel ? 'selected' : ''} ${isTrashed ? 'trashed' : ''}" onclick="${clickFn}">
+      <span class="ing-badge ${it.bCls}">${isSel ? 'ใส่แล้ว' : it.badge}</span>
+      <svg class="ing-svg"><use href="#i-${it.id}"/></svg>
+      <div class="ing-name">${it.name}</div>
+    </div>`;
+}
+
+function renderMorningGrid() {
+  document.getElementById('morning-grid').innerHTML = ITEMS.map(it => itemCardHTML(it, false)).join('');
+}
+
+function renderDrawer() {
+  document.getElementById('drawer-grid').innerHTML = ITEMS.map(it => itemCardHTML(it, true)).join('');
+}
+
+function renderWokSlots() {
+  document.getElementById('wok-count').textContent = state.wok.length + '/4 ชิ้น';
+  let html = '';
+  for (let i = 0; i < 4; i++) {
+    const id = state.wok[i];
+    if (id) {
+      const it = ITEMS.find(x => x.id === id);
+      html += `<div class="wok-chip ${it.state}" onclick="toggleWokItem('${id}')">${it.name} ×</div>`;
+    } else {
+      html += `<div class="wok-chip empty">+ ว่าง</div>`;
+    }
+  }
+  document.getElementById('wok-slots').innerHTML = html;
+}
+
+function renderSeasonings() {
+  document.getElementById('season-row').innerHTML = SEASONINGS.map(s => `
+    <button class="s-btn ${state.seasonings[s.id] ? 'on' : ''}" onclick="toggleSeasoning('${s.id}')">
+      <svg style="color:${s.color}"><use href="#${s.icon}"/></svg>
+      ${s.name}
+    </button>`).join('');
+}
+
+function renderPuppetSVG(who, mood) {
+  const isOracle = who === 'oracle';
+  const skin = mood === 'dead' ? '#B9C8A6' : (mood === 'angry' ? '#EBA088' : '#EBC39D');
+  const eyes = mood === 'dead'
+    ? `<path d="M58 64 L66 72 M66 64 L58 72 M84 64 L92 72 M92 64 L84 72" stroke="#231A14" stroke-width="3"/>`
+    : mood === 'happy'
+    ? `<path d="M56 68 Q62 60 68 68 M82 68 Q88 60 94 68" fill="none" stroke="#231A14" stroke-width="3" stroke-linecap="round"/>`
+    : mood === 'angry'
+    ? `<path d="M56 62 L68 67 M94 62 L82 67" stroke="#231A14" stroke-width="3"/><circle cx="62" cy="69" r="3" fill="#231A14"/><circle cx="88" cy="69" r="3" fill="#231A14"/>`
+    : `<circle cx="62" cy="68" r="3.2" fill="#231A14"/><circle cx="88" cy="68" r="3.2" fill="#231A14"/>`;
+  const mouth = mood === 'dead'
+    ? `<ellipse cx="75" cy="84" rx="8" ry="6" fill="#6F3C7C" stroke="#231A14" stroke-width="2.2"/>`
+    : mood === 'happy'
+    ? `<path d="M64 80 Q75 92 86 80 Z" fill="#C94A42" stroke="#231A14" stroke-width="2.2"/>`
+    : mood === 'angry'
+    ? `<path d="M64 86 Q75 76 86 86" fill="none" stroke="#87211A" stroke-width="3" stroke-linecap="round"/>`
+    : `<path d="M68 82 Q75 85 82 82" fill="none" stroke="#231A14" stroke-width="2.4" stroke-linecap="round"/>`;
+
+  if (!isOracle) {
+    // ป้าต้อย (กระดาษตัดขอบขาว)
+    return `
+      <svg viewBox="0 0 150 185" width="100%" height="100%">
+        <g stroke="#FFFDF7" stroke-width="6" stroke-linejoin="round">
+          <circle cx="75" cy="24" r="16" fill="#3B312B"/>
+          <circle cx="75" cy="70" r="34" fill="${skin}"/>
+          <path d="M26 185 L36 112 L114 112 L124 185 Z" fill="#4A7E78"/>
+        </g>
+        <circle cx="75" cy="24" r="16" fill="#3B312B" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M26 185 L36 112 L114 112 L124 185 Z" fill="#4A7E78" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M46 114 L104 114 L110 185 L40 185 Z" fill="#D96B52" stroke="#231A14" stroke-width="2.2"/>
+        <circle cx="62" cy="144" r="6" fill="#F6EFE0"/><circle cx="88" cy="158" r="5" fill="#F6EFE0"/>
+        <circle cx="75" cy="70" r="33" fill="${skin}" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M42 64 Q48 34 75 36 Q102 34 108 64 Q94 50 75 50 Q56 50 42 64 Z" fill="#3B312B"/>
+        <rect x="52" y="61" width="20" height="14" rx="4" fill="none" stroke="#87211A" stroke-width="2.2"/>
+        <rect x="78" y="61" width="20" height="14" rx="4" fill="none" stroke="#87211A" stroke-width="2.2"/>
+        <line x1="72" y1="68" x2="78" y2="68" stroke="#87211A" stroke-width="2.2"/>
+        ${eyes}${mouth}
+      </svg>`;
+  } else {
+    // อาจารย์หมอดู Cameo จาก Paper Oracle (ฆราวาสสายมู ถือไพ่/พัด ไม่ใช่พระ!)
+    return `
+      <svg viewBox="0 0 150 185" width="100%" height="100%">
+        <g stroke="#FFFDF7" stroke-width="6" stroke-linejoin="round">
+          <circle cx="75" cy="68" r="34" fill="${skin}"/>
+          <path d="M24 185 L34 110 L116 110 L126 185 Z" fill="#8B2626"/>
+        </g>
+        <path d="M24 185 L34 110 L116 110 L126 185 Z" fill="#8B2626" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M58 110 L75 138 L92 110" fill="#F4ECD8" stroke="#C99A3B" stroke-width="3"/>
+        <circle cx="75" cy="68" r="33" fill="${skin}" stroke="#231A14" stroke-width="2.5"/>
+        <path d="M42 62 Q46 32 75 34 Q104 32 108 62 Q92 48 75 49 Q58 48 42 62 Z" fill="#231A14"/>
+        <circle cx="62" cy="68" r="9" fill="rgba(201,154,59,0.28)" stroke="#C99A3B" stroke-width="2.2"/>
+        <circle cx="88" cy="68" r="9" fill="rgba(201,154,59,0.28)" stroke="#C99A3B" stroke-width="2.2"/>
+        <line x1="71" y1="68" x2="79" y2="68" stroke="#C99A3B" stroke-width="2.2"/>
+        ${eyes}
+        <path d="M62 77 Q75 72 88 77" fill="none" stroke="#231A14" stroke-width="2.5"/>
+        ${mouth}
+        <!-- Cut-paper oracle card held in hand -->
+        <g transform="translate(14,122) rotate(-14)">
+          <rect width="26" height="38" rx="2" fill="#6E1F1F" stroke="#F4ECD8" stroke-width="2"/>
+          <path d="M13 8 L18 19 L13 30 L8 19 Z" fill="#C99A3B"/>
+        </g>
+      </svg>`;
+  }
+}
+
+function renderCustomer() {
+  const isOracle = state.customer === 'oracle';
+  document.getElementById('cust-name').textContent = isOracle
+    ? 'อาจารย์หมอดู · แขกรับเชิญ (Cameo)'
+    : 'ป้าต้อย · ลูกค้าลิ้นทอง';
+  document.getElementById('cust-order').textContent = isOracle
+    ? '"วันนี้อาจารย์ขอผัดสีมงคลจานนึง ห้ามใส่ของสีม่วงอัปมงคลนะเชฟ!"'
+    : '"เอากะเพรากุ้ง 1 จานนะเชฟ เอาสดๆ อย่ามั่วใบล่ะ!"';
+  document.getElementById('cust-traits').innerHTML = isOracle
+    ? `<span class="trait-pill cameo">แขกรับเชิญ Paper Oracle</span><span class="trait-pill">ห้ามของสีม่วงบูด</span>`
+    : `<span class="trait-pill">จมูกไว (ห้ามของเหลือง)</span><span class="trait-pill">แยกกะเพรา/โหระพาออก</span>`;
+  document.getElementById('puppet-stage').innerHTML = renderPuppetSVG(state.customer, 'normal');
+}
+
+function buildModularDishPieces(isServe) {
+  const pos = isServe
+    ? [[52,38,-12],[86,40,14],[68,54,4],[68,28,-6]]
+    : [[38,34,-12],[68,36,14],[52,48,4],[54,24,-6]];
+  const filter = state.method === 'fry'
+    ? 'sepia(0.55) saturate(1.7) brightness(1.03)'
+    : (state.method === 'boil' ? 'opacity(0.86)' : 'contrast(1.08)');
+  return state.wok.map((id, i) => {
+    const [x, y, rot] = pos[i] || [54,36,0];
+    return `<g transform="translate(${x-20},${y-16}) rotate(${rot} 20 16)" style="filter:${filter}">
+      <use href="#i-${id}" width="40" height="34"/>
+    </g>`;
+  }).join('');
+}
+
+function renderStoveSVG() {
+  const hasSpoil = state.wok.includes('squid');
+  const hasChili = state.wok.includes('chili') || state.seasonings.chilipowder;
+  const brothColor = hasSpoil ? '#8A5A96' : (hasChili ? '#D45735' : '#E2C98A');
+  const pieces = buildModularDishPieces(false);
+
+  let svg = '';
+  if (state.method === 'stirfry') {
+    svg = `<svg viewBox="0 0 140 108" width="140" height="108">
+      <path d="M40 94 Q52 74 62 94 Q72 68 82 94 Q92 76 102 94 Z" fill="#E87A2B"/>
+      <path d="M52 94 Q64 78 72 94 Q80 80 90 94 Z" fill="#F8D24A"/>
+      <rect x="108" y="48" width="28" height="9" rx="4" transform="rotate(-12 108 48)" fill="#5C3B24" stroke="#231A14" stroke-width="2"/>
+      <path d="M16 48 Q22 86 68 86 Q114 86 120 48 Z" fill="#32302E" stroke="#231A14" stroke-width="2.5"/>
+      <ellipse cx="68" cy="48" rx="52" ry="18" fill="#4B4845" stroke="#231A14" stroke-width="2.5"/>
+      ${pieces}
+      <path d="M36 22 Q40 12 34 6 M70 16 Q76 8 70 2 M100 22 Q104 12 98 6" stroke="#FFF9EE" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.75"/>
+    </svg>`;
+  } else if (state.method === 'boil') {
+    svg = `<svg viewBox="0 0 140 108" width="140" height="108">
+      <path d="M48 96 Q70 84 92 96 Z" fill="#4696D8"/>
+      <rect x="14" y="42" width="10" height="14" rx="3" fill="#6F777A" stroke="#231A14" stroke-width="2"/>
+      <rect x="112" y="42" width="10" height="14" rx="3" fill="#6F777A" stroke="#231A14" stroke-width="2"/>
+      <path d="M24 40 L28 86 Q68 92 108 86 L112 40 Z" fill="#9CA6A8" stroke="#231A14" stroke-width="2.5"/>
+      <ellipse cx="68" cy="40" rx="44" ry="16" fill="${brothColor}" stroke="#231A14" stroke-width="2.5"/>
+      ${pieces}
+      <circle cx="48" cy="44" r="4" fill="#FFF9EE" opacity="0.65"/><circle cx="86" cy="42" r="3" fill="#FFF9EE" opacity="0.65"/>
+      <path d="M46 20 Q50 10 44 4 M74 16 Q78 8 72 2 M94 22 Q98 12 92 6" stroke="#FFF9EE" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  } else {
+    svg = `<svg viewBox="0 0 140 108" width="140" height="108">
+      <path d="M42 94 Q56 76 70 94 Q84 76 98 94 Z" fill="#D95E26"/>
+      <path d="M18 48 Q24 86 68 86 Q112 86 118 48 Z" fill="#453A34" stroke="#231A14" stroke-width="2.5"/>
+      <ellipse cx="68" cy="48" rx="50" ry="18" fill="#EBB434" stroke="#231A14" stroke-width="2.5"/>
+      ${pieces}
+      <circle cx="38" cy="48" r="4" fill="#FFF3B8"/><circle cx="96" cy="46" r="5" fill="#FFF3B8"/><circle cx="68" cy="58" r="3" fill="#FFF3B8"/>
+      <path d="M32 24 L26 16 M104 24 L110 16 M68 18 L68 10" stroke="#F4C438" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>`;
+  }
+  document.getElementById('stove-svg').innerHTML = svg;
+}
+
+function evaluateDish() {
+  const has = id => state.wok.includes(id);
+  const hasSpoil = has('squid');
+  const hasWeird = has('durian');
+  const hasWarn = has('shrimp') || has('muyor');
+  const methodLabel = { stirfry: 'ผัด', boil: 'ต้ม', fry: 'ทอดกรอบ' }[state.method];
+  const ingNames = state.wok.map(id => ITEMS.find(x => x.id === id).name);
+  const autoName = ingNames.length ? `${methodLabel}${ingNames.slice(0,2).join('')}${ingNames.length>2?'รวมมิตร':''}` : `${methodLabel}อากาศเปล่า`;
+
+  if (state.wok.length === 0) {
+    return { stars: 1, mood: 'angry', name: autoName, aura: 'bad',
+      review: `"เสิร์ฟจานเปล่ามาทำไมเชฟ! ลืมหยิบของจาก<b>ตู้เย็น</b>เหรอ เอาไป 1 ดาว!"`,
+      hia: `ไอเฮียต้อม: "เฮ้ย ประหยัดของให้เฮียก็ดี แต่ขายลมไม่ได้นะ!"` };
+  }
+  if (hasSpoil) {
+    return { stars: 1, mood: 'dead', name: autoName + ' (อาวุธชีวภาพ)', aura: 'spoil',
+      review: state.customer === 'oracle'
+        ? `"เชฟ... ในจานนี้มีวิญญาณ<b>ปลาหมึกบูด</b>ตามมาด้วยนะ อาจารย์ขอตัวไปห้องน้ำก่อน!"`
+        : `"อ๊อก! ใส่<b>ปลาหมึกบูด</b>มาให้กินเหรอเชฟ ขอวิ่งเข้าห้องน้ำก่อน 1 ดาว!"`,
+      hia: `ไอเฮียต้อม: "เชฟ! ปลาหมึกนั้นแค่กลิ่นแรงนิดเดียวเอง!"` };
+  }
+  if (hasWeird) {
+    return { stars: 1, mood: 'angry', name: autoName + 'สูตรผีบอก', aura: 'bad',
+      review: `"ใครสั่งให้เอา<b>ทุเรียน</b>มา${methodLabel}รวมกับข้าว! กลิ่นตีจมูกมาก (ใบ้: ขาด<b>วัตถุดิบตรงสูตร</b>)"`,
+      hia: `ไอเฮียต้อม: "เห็นไหม ทุเรียนลด 70% ที่เฮียซื้อมา หอมทะลุซอย!"` };
+  }
+  if (state.method !== 'stirfry') {
+    return { stars: 2, mood: 'angry', name: autoName + 'ผิดวิธี', aura: 'bad',
+      review: `"สั่งผัดกะเพราแต่เชฟดันเอาไป<b>${methodLabel}</b>! อร่อยแบบงงๆ แต่ผิดโจทย์นะ (ใบ้: ต้องกด<b>ผัด</b>)"`,
+      hia: `ไอเฮียต้อม: "เชฟจำปุ่มเตาสลับอีกแล้วเหรอ!"` };
+  }
+  if (has('horapha') && !has('basil')) {
+    return { stars: 3, mood: 'angry', name: 'ผัดโหระพาเนียนกะเพรา', aura: 'mid',
+      review: `"กลิ่นแปลกๆ นะเชฟ! นี่มัน<b>ใบโหระพา</b> ไม่ใช่<b>ใบกะเพรา</b> เอาไป 3 ดาวพอ!"`,
+      hia: `ไอเฮียต้อม: "เอ้า ก็มันใบเขียวเหมือนกัน เฮียก็หยิบมั่วประจำ!"` };
+  }
+  if (has('basil') && (has('pork') || has('shrimp')) && has('chili') && (state.seasonings.fishsauce || state.seasonings.oyster)) {
+    if (hasWarn && state.customer === 'patoy' && !state.seasonings.chilipowder) {
+      return { stars: 3, mood: 'normal', name: 'กะเพรากุ้งป้ายเหลือง', aura: 'mid',
+        review: `"สูตรเป๊ะนะเชฟ แต่ป้าได้กลิ่น<b>กุ้งป้ายเหลือง</b>นิดๆ (ใบ้: อัด<b>พริกป่น</b>หรือใช้ของสดจะได้ 5 ดาว)"`,
+        hia: `ไอเฮียต้อม: "ป้าต้อยจมูกดีชะมัด วันหลังเฮียซื้อป้ายเหลืองให้น้อยลงนิดนึงก็ได้!"` };
+    }
+    return { stars: 5, mood: 'happy', name: has('shrimp') ? 'กะเพรากุ้ง (5 ดาวแท้!)' : 'กะเพราหมูสับ (5 ดาวแท้!)', aura: 'gold',
+      review: state.customer === 'oracle'
+        ? `"โหงวเฮ้งกระทะนี้รุ่งมากเชฟ! ครบสูตรสีมงคล อาจารย์ให้ <b>5 ดาวแท้</b> พร้อมทิปหนัก!"`
+        : `"โอ้โห! <b>จำสูตรได้เป๊ะ</b> รสมือเด็ดมากเชฟ ป้าให้ <b>5 ดาวเต็ม</b> เลย!"`,
+      hia: `ไอเฮียต้อม: "เห็นไหม ของที่เฮียเลือกมาให้มันทีเด็ดจริงๆ!"` };
+  }
+  return { stars: 3, mood: 'normal', name: autoName + ' (ด้นสด)', aura: 'mid',
+    review: `"พอกินได้แบบงงๆ นะเชฟ แต่เหมือนจะลืม<b>พริกกระเทียม</b> หรือ<b>ซอสปรุงรส</b>บางอย่าง!"`,
+    hia: `ไอเฮียต้อม: "ไม่โดนด่า 1 ดาวก็บุญแล้วเชฟ ลุยจานต่อไป!"` };
+}
+
+function renderReceipt() {
+  const res = evaluateDish();
+  const stamp = document.getElementById('rec-stamp');
+  stamp.textContent = '★'.repeat(res.stars) + ` ${res.stars} ดาว`;
+  stamp.className = 'stamp' + (res.stars >= 4 ? ' gold' : '');
+  document.getElementById('rec-dish-name').textContent = res.name;
+  const rev = document.getElementById('rec-review');
+  rev.innerHTML = res.review;
+  rev.className = 'review-box' + (res.stars >= 4 ? ' good' : '');
+  document.getElementById('rec-hia').textContent = res.hia;
+
+  // Serve Dish 4-Layer Modular SVG
+  const pieces = buildModularDishPieces(true);
+  const broth = res.aura === 'spoil' ? '#8A5A96' : '#D96B27';
+  let baseSvg = '';
+  if (state.method === 'boil') {
+    baseSvg = `<path d="M22 48 Q28 84 72 84 Q116 84 122 48 Z" fill="#C94B38" stroke="#231A14" stroke-width="2.5"/>
+      <ellipse cx="72" cy="48" rx="50" ry="18" fill="${broth}" stroke="#231A14" stroke-width="2.2"/>`;
+  } else if (state.method === 'fry') {
+    baseSvg = `<ellipse cx="72" cy="54" rx="58" ry="28" fill="#F6EFE0" stroke="#231A14" stroke-width="2.5"/>
+      <polygon points="28,44 68,30 116,42 108,72 40,74" fill="#EFE4CA" stroke="#C6B28B" stroke-width="1.5"/>`;
+  } else {
+    baseSvg = `<ellipse cx="72" cy="54" rx="58" ry="28" fill="#F6EFE0" stroke="#231A14" stroke-width="2.5"/>
+      <ellipse cx="72" cy="54" rx="44" ry="20" fill="#E8DDC4" stroke="#C6B28B" stroke-width="1.5"/>`;
+  }
+  const fx = res.aura === 'gold'
+    ? `<path d="M22 22 L25 28 L31 30 L25 32 L22 38 L19 32 L13 30 L19 28 Z" fill="#E8B238"/>
+       <path d="M122 18 L124 23 L129 25 L124 27 L122 32 L120 27 L115 25 L120 23 Z" fill="#E8B238"/>
+       <use href="#fx-coriander" x="56" y="18" width="28" height="28"/>`
+    : res.aura === 'spoil'
+    ? `<path d="M40 24 Q46 12 38 4 M74 20 Q80 10 72 2 M104 26 Q110 14 102 6" stroke="#6F3C7C" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<use href="#fx-coriander" x="58" y="22" width="24" height="24"/>`;
+
+  document.getElementById('rec-dish-svg').innerHTML = `
+    <svg viewBox="0 0 144 92" width="100%" height="92" style="filter:drop-shadow(0 3px 2px rgba(35,26,20,0.25))">
+      ${baseSvg}${pieces}${fx}
+    </svg>`;
+  document.getElementById('rec-face-svg').innerHTML = `
+    <div style="width:94px;height:112px;margin:0 auto">${renderPuppetSVG(state.customer, res.mood)}</div>`;
+}
+
+function serveDish() {
+  setScreen('receipt');
+}
+
+function renderAll() {
+  renderMorningGrid();
+  renderCustomer();
+  renderStoveSVG();
+  renderWokSlots();
+  renderSeasonings();
+}
+
+renderAll();
+</script>
+</body>
+</html>
