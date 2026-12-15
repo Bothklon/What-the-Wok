@@ -20,14 +20,14 @@
     "day1Queue": 3,
     "queueMin": 3,
     "queueMax": 4,
-    "fridgeStartSlots": 9,
-    "fridgeMaxSlots": 15,
+    "fridgeStartSlots": 12,
+    "fridgeMaxSlots": 18,
     "wokMaxSlots": 4,
     "startMoney": 300,
     "startStars": 4,
     "trashPenalty": 20,
-    "morningRestockMin": 6,
-    "morningRestockMax": 8,
+    "morningRestockMin": 8,
+    "morningRestockMax": 10,
     "midpointDay": 8,
     "finalDay": 14,
     "endlessStartDay": 15,
@@ -2438,8 +2438,8 @@
         "en": "Expand Fridge (+3 Slots)"
       },
       "desc": {
-        "th": "เพิ่มชั้นวางในตู้เย็นทีละ 3 ช่อง (9 → 12 → 15 ช่อง)",
-        "en": "Adds 3 fridge slots per level (9 → 12 → 15)"
+        "th": "เพิ่มชั้นวางในตู้เย็นทีละ 3 ช่อง (12 → 15 → 18 ช่อง)",
+        "en": "Adds 3 fridge slots per level (12 → 15 → 18)"
       },
       "cost": 220,
       "maxLevel": 2,
@@ -2899,7 +2899,12 @@
       "donateTitle": "ค่ากาแฟผู้พัฒนา",
       "donateHint": "สแกนจ่ายด้วยแอปธนาคารไหนก็ได้ ใส่เท่าไหร่ก็ได้ เล่นฟรีทั้งเกม ไม่เลี้ยงก็เล่นต่อได้เหมือนเดิม",
       "donateQrAlt": "คิวอาร์พร้อมเพย์ ค่ากาแฟผู้พัฒนา",
-      "titlePokeAria": "แตะทักไอเฮียต้อม"
+      "titlePokeAria": "แตะทักไอเฮียต้อม",
+      "riderBtnLocked": "ซื้อของเพิ่ม",
+      "riderChatLocked": "พี่ส่งของ: \"ยังไม่มีมือถือแอบสั่งของนะเชฟ! คืนนี้ปิดร้านกดแท็บ 'ตัวช่วย' ไปซื้อมือถือก่อน (ตอนนี้หยิบของในตู้ด้นสดแทนได้!)\"",
+      "riderLockBanner": "ปลดล็อกตอนปิดร้าน → แท็บ ตัวช่วย → มือถือแอบสั่งของ (฿{cost})",
+      "drawerImprovTip": "ของไม่ครบ? หยิบอย่างอื่น 'ด้นสด' แทนได้ไม่ค้าง!",
+      "drawerEmptyTip": "ตู้เกลี้ยง! กด 'ซื้อของเพิ่ม' หรือตักเสิร์ฟแก้ขัดได้"
     },
     "en": {
       "gameTitle": "What the Wok, Hia Tom!",
@@ -3045,7 +3050,12 @@
       "donateTitle": "Buy the Dev a Coffee",
       "donateHint": "Thai PromptPay QR: scan with any Thai banking app. Any amount keeps the dev caffeinated. Free to play either way!",
       "donateQrAlt": "PromptPay QR to buy the dev a coffee",
-      "titlePokeAria": "Poke Hia Tom"
+      "titlePokeAria": "Poke Hia Tom",
+      "riderBtnLocked": "Buy Stock",
+      "riderChatLocked": "Rider: \"No Secret Phone yet, Chef! Buy it tonight under Helpers (for now, improvise with whatever's left!).\"",
+      "riderLockBanner": "Unlock after closing → Helpers tab → Secret Delivery Phone (฿{cost})",
+      "drawerImprovTip": "Short on stock? Improvise with what's left!",
+      "drawerEmptyTip": "Fridge empty! Order stock or serve what you can."
     }
   },
   "introComic": [

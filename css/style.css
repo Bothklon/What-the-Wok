@@ -1629,6 +1629,12 @@ html, body {
   opacity: 0.45;
   cursor: not-allowed;
 }
+.rider-mini-btn.locked {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+  color: var(--wood);
+  box-shadow: 0 2px 0 var(--warn);
+}
 
 .method-row {
   display: grid;
@@ -1850,6 +1856,18 @@ html, body {
   min-height: 44px;
   min-width: 52px;
   cursor: pointer;
+}
+.drawer-tip {
+  background: var(--warn-bg);
+  border: 1.5px dashed var(--warn);
+  color: var(--wood);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  flex-shrink: 0;
 }
 .drawer-grid {
   display: flex;
@@ -2705,6 +2723,18 @@ html, body {
   padding: 3px 7px;
   border-radius: 4px;
 }
+.rider-lock-banner {
+  grid-column: 1 / -1;
+  background: var(--warn-bg);
+  border: 1.5px solid var(--warn);
+  color: var(--wood);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+}
 .rider-card.match {
   border-color: var(--red);
   background: #FFF5D6;
@@ -3053,14 +3083,18 @@ html, body {
   .coffee-card-sub { font-size: 9.5px; }
   .donate-qr { width: 180px; }
   .theater-top { height: 180px; }
+  .counter { gap: 4px; padding: 4px 8px 6px; }
   .shop-sign { top: 3px; padding: 1px 5px; font-size: 9px; }
   .bubble { top: 26px; padding: 4px 7px; }
   .order-ticket { padding: 1px 5px; margin-bottom: 2px; }
   .bubble-text { font-size: 10px; line-height: 1.18; }
   .bubble-story { font-size: 8.5px; margin-top: 2px; padding-top: 2px; }
   .trait-pill { font-size: 8.5px; padding: 1px 4px; }
-  .stove-area { min-height: 102px; max-height: 146px; padding: 4px 6px; }
-  .stove-visual { width: 112px; height: 86px; }
+  .stove-area { min-height: 102px; max-height: 164px; padding: 4px 6px; }
+  .stove-right { gap: 2px; padding: 3px 5px; }
+  .wok-slots { gap: 3px; }
+  .wok-hint { font-size: 8.5px; line-height: 1.1; }
+  .stove-visual { width: 108px; height: 84px; }
   .serve-btn { padding: 7px; font-size: 13px; min-height: 44px; }
   .paper-btn { padding: 7px 6px; font-size: 12px; min-height: 44px; }
   .ing-svg { width: 34px; height: 32px; }

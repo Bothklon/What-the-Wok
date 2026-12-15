@@ -565,15 +565,18 @@ function renderStoveScreen(ctx) {
   document.getElementById('wok-slots').innerHTML = slotsHtml;
   document.getElementById('wok-hint').textContent = t(data, lang, 'wokHint');
 
-  // Rider phone button (if helper_phone owned)
+  // Rider phone button (always visible so players know where to buy stock, even before unlocking)
   const riderBtn = document.getElementById('btn-rider');
   const maxCalls = getRiderCallsMax(state);
+  riderBtn.classList.remove('hidden');
   if (maxCalls > 0) {
-    riderBtn.classList.remove('hidden');
+    riderBtn.classList.remove('locked');
     riderBtn.disabled = state.riderCallsLeft <= 0;
     document.getElementById('btn-rider-label').textContent = t(data, lang, 'riderBtn', { left: state.riderCallsLeft });
   } else {
-    riderBtn.classList.add('hidden');
+    riderBtn.classList.add('locked');
+    riderBtn.disabled = false;
+    document.getElementById('btn-rider-label').textContent = t(data, lang, 'riderBtnLocked');
   }
 
   // Method buttons
@@ -615,6 +618,20 @@ function renderStoveScreen(ctx) {
   drawerEl.setAttribute('aria-hidden', view.drawerOpen ? 'false' : 'true');
   document.getElementById('drawer-title').textContent = t(data, lang, 'drawerTitle', { max: maxWok });
   document.getElementById('btn-drawer-close').textContent = t(data, lang, 'closeBtn');
+  const drawerTipEl = document.getElementById('drawer-tip');
+  if (drawerTipEl) {
+    let tipText = '';
+    if (state.fridge.length === 0) {
+      tipText = t(data, lang, 'drawerEmptyTip');
+    } else if (state.spotlightStep === 0 && recipe?.ingredients?.length) {
+      const fridgeIds = new Set(state.fridge.map((it) => it.id));
+      if (recipe.ingredients.some((id) => !fridgeIds.has(id))) {
+        tipText = t(data, lang, 'drawerImprovTip');
+      }
+    }
+    drawerTipEl.classList.toggle('hidden', !tipText);
+    if (tipText) drawerTipEl.textContent = tipText;
+  }
   if (view.drawerOpen) {
     document.getElementById('drawer-grid').innerHTML = renderShelfZones(state, data, lang, { mode: 'drawer' });
   }
@@ -887,7 +904,7 @@ function renderNightScreen(ctx) {
   }).join('');
 
   // Fridge overnight peek strip
-  const fridgeCap = getFridgeCapacity(state);
+  const fridgeCap = getFridgeCapacity(state, data);
   const freezerMax = getFreezerCapacity(state);
   const freshCnt = state.fridge.filter((it) => it.stage === 'fresh').length;
   const warnCnt = state.fridge.filter((it) => it.stage === 'warn').length;
@@ -1134,12 +1151,18 @@ function renderRiderModal(ctx) {
   modal.classList.toggle('hidden', !view.riderOpen);
   if (!view.riderOpen) return;
 
+  const phoneLv = getUpgradeLevel(state, 'helper_phone');
+  const isPhoneLocked = phoneLv <= 0;
+  const phoneUpg = (data.upgrades || []).find((u) => u.id === 'helper_phone');
+  const phoneCost = phoneUpg?.cost ?? 210;
+
   document.getElementById('rider-title').textContent = t(data, lang, 'riderTitle');
   document.getElementById('rider-sub').textContent = t(data, lang, 'riderSub');
   document.getElementById('btn-rider-close').textContent = t(data, lang, 'closeBtn');
-  document.getElementById('rider-chat-hello').textContent = t(data, lang, 'riderChatHello');
+  document.getElementById('rider-chat-hello').textContent = isPhoneLocked
+    ? t(data, lang, 'riderChatLocked')
+    : t(data, lang, 'riderChatHello');
 
-  const phoneLv = getUpgradeLevel(state, 'helper_phone');
   const deliveryFee = 15;
   const eligible = (data.ingredients || []).filter((i) => !i.isWeird);
 
@@ -1149,6 +1172,9 @@ function renderRiderModal(ctx) {
 
   const catOrder = ['veg', 'pantry', 'meat'];
   const chunks = [];
+  if (isPhoneLocked) {
+    chunks.push(`<div class="rider-lock-banner">${escapeHtml(t(data, lang, 'riderLockBanner', { cost: phoneCost }))}</div>`);
+  }
   for (const cat of catOrder) {
     const groupItems = eligible.filter((i) => i.category === cat);
     if (groupItems.length === 0) continue;
@@ -1158,7 +1184,7 @@ function renderRiderModal(ctx) {
       const cost = (ing.baseCost || 15) + deliveryFee;
       const lockedByLv = phoneLv < 2 && ing.category === 'meat';
       const cantAfford = state.money < cost;
-      const disabled = lockedByLv || cantAfford || state.riderCallsLeft <= 0;
+      const disabled = isPhoneLocked || lockedByLv || cantAfford || state.riderCallsLeft <= 0;
       const name = ing.name?.[lang] || ing.id;
       const lockNote = lockedByLv ? ` (${t(data, lang, 'riderLv2Lock')})` : '';
       const isMatch = orderIngs.has(ing.id);

@@ -67,8 +67,8 @@ export function getUpgradeCost(upgrade, currentLevel = 0) {
 }
 
 export function getFridgeCapacity(state, data) {
-  const base = data?.config?.fridgeStartSlots ?? 9;
-  const max = data?.config?.fridgeMaxSlots ?? 15;
+  const base = data?.config?.fridgeStartSlots ?? 12;
+  const max = data?.config?.fridgeMaxSlots ?? 18;
   const expandLv = getUpgradeLevel(state, 'fridge_expand');
   return Math.min(max, base + expandLv * 3);
 }
@@ -329,10 +329,15 @@ function addItemWithOverflow(state, data, newItem) {
     candidates[0].stage = degradeStage(candidates[0].stage);
   }
 
-  // If there is an already-spoiled non-frozen item, replace it with the incoming item so new stock enters
+  // Prefer replacing an already-spoiled non-frozen item; otherwise swap out the oldest crushed item so new stock never vanishes silently
   const spoiledIdx = state.fridge.findIndex((it) => !it.frozen && it.stage === 'spoil');
   if (spoiledIdx >= 0) {
     state.fridge.splice(spoiledIdx, 1, newItem);
+  } else if (candidates.length > 0) {
+    const oldestIdx = state.fridge.indexOf(candidates[0]);
+    if (oldestIdx >= 0) {
+      state.fridge.splice(oldestIdx, 1, newItem);
+    }
   }
 }
 
@@ -346,10 +351,11 @@ function restockMorningFridge(state, data, morningNote, prankEvent, rng) {
   const weirdPool = ingredients.filter((i) => i.isWeird);
 
   const expandLv = getUpgradeLevel(state, 'fridge_expand');
-  const minRestock = (cfg.morningRestockMin ?? 6) + expandLv;
-  const maxRestock = (cfg.morningRestockMax ?? 8) + expandLv;
+  const extraQueue = getUpgradeLevel(state, 'front_chairs') > 0 ? 1 : 0;
+  const minRestock = (cfg.morningRestockMin ?? 8) + expandLv + extraQueue;
+  const maxRestock = (cfg.morningRestockMax ?? 10) + expandLv + extraQueue;
   const restockCount = state.day === 1
-    ? 7
+    ? 9
     : randInt(minRestock, maxRestock, rng);
 
   const bias = prankEvent?.effect === 'weird_restock'
@@ -366,47 +372,33 @@ function restockMorningFridge(state, data, morningNote, prankEvent, rng) {
   const reserveSlots = bias === 'weird' ? 2 : 1;
   const maxQueueSupport = Math.max(1, restockCount - reserveSlots);
 
-  // Guarantee ingredients from today's first order(s) so player always has real choices
-  const firstOrder = state.queue[0];
-  if (firstOrder && recipeMap[firstOrder.recipeId]) {
-    const reqs = recipeMap[firstOrder.recipeId].ingredients;
-    for (const ingId of reqs) {
-      if (planned.length < restockCount) {
-        planned.push({ id: ingId, stage: 'fresh' });
-        existingCounts[ingId] = (existingCounts[ingId] || 0) + 1;
+  // Guarantee ingredients in queue order so players can cook early dishes completely
+  const demandSoFar = Object.create(null);
+  if (state.day === 1) {
+    for (let qi = 0; qi < state.queue.length; qi++) {
+      const rec = recipeMap[state.queue[qi]?.recipeId];
+      if (!rec) continue;
+      for (const ingId of rec.ingredients) {
+        demandSoFar[ingId] = (demandSoFar[ingId] || 0) + 1;
+        if ((existingCounts[ingId] || 0) < demandSoFar[ingId] && planned.length < restockCount) {
+          // Reserve 1 yellow-tag item on Day 1 (5th item) so player learns freshness colors early
+          const stage = planned.length === 4 ? 'warn' : 'fresh';
+          planned.push({ id: ingId, stage });
+          existingCounts[ingId] = (existingCounts[ingId] || 0) + 1;
+        }
       }
     }
-  }
-
-  // On Day 1, also seed 2nd order core ingredients + a yellow-tag item so player learns colors early
-  if (state.day === 1 && state.queue[1] && recipeMap[state.queue[1].recipeId]) {
-    const reqs2 = recipeMap[state.queue[1].recipeId].ingredients;
-    for (const ingId of reqs2) {
-      if (planned.length < restockCount && !planned.some((p) => p.id === ingId)) {
-        const stage = planned.length === 4 ? 'warn' : 'fresh';
-        planned.push({ id: ingId, stage });
-        existingCounts[ingId] = (existingCounts[ingId] || 0) + 1;
-      }
-    }
-  }
-
-  // On Day 2+, count actual daily ingredient demand across today's queue (while reserving slots for pranks/notes)
-  if (state.day >= 2) {
-    const neededCounts = Object.create(null);
+  } else {
+    // On Day 2+, fulfill today's queue demand in order (while reserving slots for pranks/notes)
     for (const order of state.queue) {
       const rec = recipeMap[order.recipeId];
       if (!rec) continue;
       for (const ingId of rec.ingredients) {
-        neededCounts[ingId] = (neededCounts[ingId] || 0) + 1;
-      }
-    }
-    for (const [ingId, needQty] of Object.entries(neededCounts)) {
-      const haveQty = existingCounts[ingId] || 0;
-      let deficit = needQty - haveQty;
-      while (deficit > 0 && planned.length < maxQueueSupport) {
-        planned.push({ id: ingId, stage: 'fresh' });
-        existingCounts[ingId] = (existingCounts[ingId] || 0) + 1;
-        deficit -= 1;
+        demandSoFar[ingId] = (demandSoFar[ingId] || 0) + 1;
+        if ((existingCounts[ingId] || 0) < demandSoFar[ingId] && planned.length < maxQueueSupport) {
+          planned.push({ id: ingId, stage: 'fresh' });
+          existingCounts[ingId] = (existingCounts[ingId] || 0) + 1;
+        }
       }
     }
   }

@@ -123,11 +123,11 @@ async function main() {
   check(cfg.days === 14, 'config.days === 14', `got ${cfg.days}`);
   check(cfg.day1Queue === 3, 'config.day1Queue === 3', `got ${cfg.day1Queue}`);
   check(cfg.queueMin === 3 && cfg.queueMax === 4, 'config.queueMin/Max === 3..4', `got ${cfg.queueMin}..${cfg.queueMax}`);
-  check(cfg.fridgeStartSlots === 9 && cfg.fridgeMaxSlots === 15, 'config.fridge slots 9..15', `got ${cfg.fridgeStartSlots}..${cfg.fridgeMaxSlots}`);
+  check(cfg.fridgeStartSlots === 12 && cfg.fridgeMaxSlots === 18, 'config.fridge slots 12..18', `got ${cfg.fridgeStartSlots}..${cfg.fridgeMaxSlots}`);
   check(cfg.wokMaxSlots === 4, 'config.wokMaxSlots === 4', `got ${cfg.wokMaxSlots}`);
   check(cfg.startMoney === 300, 'config.startMoney === 300', `got ${cfg.startMoney}`);
   check(cfg.trashPenalty === 20, 'config.trashPenalty === 20', `got ${cfg.trashPenalty}`);
-  check(cfg.morningRestockMin === 6 && cfg.morningRestockMax === 8, 'config.morningRestock 6..8', `got ${cfg.morningRestockMin}..${cfg.morningRestockMax}`);
+  check(cfg.morningRestockMin === 8 && cfg.morningRestockMax === 10, 'config.morningRestock 8..10', `got ${cfg.morningRestockMin}..${cfg.morningRestockMax}`);
 
   // 26 Ingredients
   const expectedIngIds = [
@@ -467,7 +467,7 @@ async function main() {
     check(s.queue.length === 3, 'Day 1 has exactly 3 customers', `got ${s.queue.length}`);
     check(s.queue[0].customerId === 'lung_chai', 'Day 1 Queue 1 is lung_chai');
     check(s.queue[0].recipeId === 'kaprao_pork', 'Day 1 Queue 1 recipe is kaprao_pork');
-    check(s.fridge.length === 7, 'Day 1 fridge starts with 7 items', `got ${s.fridge.length}`);
+    check(s.fridge.length === 9, 'Day 1 fridge starts with 9 items', `got ${s.fridge.length}`);
     const fIds = s.fridge.map((i) => i.id);
     check(fIds.includes('pork') && fIds.includes('basil') && fIds.includes('chili'), 'Day 1 fridge guarantees kaprao_pork ingredients');
   }
@@ -542,23 +542,32 @@ async function main() {
     const rng = makeRng(404);
     const s = engine.createInitialState(data);
     s.day = 1;
-    s.fridge = Array.from({ length: 9 }, (_, i) => ({
+    s.fridge = Array.from({ length: 12 }, (_, i) => ({
       uid: i + 1, id: 'pork', stage: 'fresh', freshBuffer: 0, frozen: false, addedDay: 1
     }));
     engine.advanceToNextDay(s, data, rng);
     check(s.crushedOnMorning === true, 'overflow sets crushedOnMorning = true');
-    check(s.fridge.length <= 9, 'fridge never exceeds capacity (9)', `len=${s.fridge.length}`);
+    check(s.fridge.length <= 12, 'fridge never exceeds capacity (12)', `len=${s.fridge.length}`);
+
+    // Overflow on a full all-fresh fridge (e.g. via rider delivery) swaps out oldest item instead of silently dropping new stock
+    s.money = 500;
+    engine.buyUpgrade(s, data, 'helper_phone');
+    s.fridge = Array.from({ length: 12 }, (_, i) => ({
+      uid: 100 + i, id: 'pork', stage: 'fresh', freshBuffer: 1, frozen: false, addedDay: 1
+    }));
+    const rOrder = engine.orderRiderItem(s, data, 'basil');
+    check(rOrder.ok && s.fridge.length === 12 && s.fridge.some((it) => it.id === 'basil'), 'full fresh fridge swaps oldest item so paid rider stock still enters');
   }
 
-  // 4.4b Fridge expansion 9 -> 12 -> 15 and Freezer 3-slot + spoiled block
+  // 4.4b Fridge expansion 12 -> 15 -> 18 and Freezer 3-slot + spoiled block
   {
     const s = engine.createInitialState(data);
     s.money = 1200;
-    check(engine.getFridgeCapacity(s, data) === 9, 'fridge starts at 9 slots');
+    check(engine.getFridgeCapacity(s, data) === 12, 'fridge starts at 12 slots');
     check(engine.buyUpgrade(s, data, 'fridge_expand').ok, 'buy fridge_expand Lv1');
-    check(engine.getFridgeCapacity(s, data) === 12, 'fridge expands to 12 slots at Lv1');
+    check(engine.getFridgeCapacity(s, data) === 15, 'fridge expands to 15 slots at Lv1');
     check(engine.buyUpgrade(s, data, 'fridge_expand').ok, 'buy fridge_expand Lv2');
-    check(engine.getFridgeCapacity(s, data) === 15, 'fridge expands to 15 slots at Lv2');
+    check(engine.getFridgeCapacity(s, data) === 18, 'fridge expands to 18 slots at Lv2');
     check(engine.buyUpgrade(s, data, 'fridge_freezer').ok, 'buy fridge_freezer');
     check(engine.getFreezerCapacity(s) === 3, 'freezer has 3 slots');
     s.fridge = [
